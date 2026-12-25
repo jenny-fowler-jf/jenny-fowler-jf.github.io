@@ -29,6 +29,10 @@ Short notes from building this website.
 - **Staging** (`git add`) means choosing what goes in the next commit.
 - A **branch** is a line of work. My website is built from the one called `main`.
 - `.gitignore` lists what Git should leave out.
+- **Pushing** means uploading my commits from my laptop to GitHub.
+- A **remote** is the online copy my laptop pushes to. Mine is called `origin`.
+- **GitHub Actions** is a robot helper. When I push, it follows `.github/workflows/publish.yml` to build and publish my site.
+- **GitHub Pages** is the free service that shows my site to visitors.
 - My commits use GitHub's private noreply address, so my real email isn't shown.
 
 ## Problems I've solved

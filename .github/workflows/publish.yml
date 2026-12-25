@@ -1,0 +1,52 @@
+# Instructions for GitHub Actions: build the website and publish it.
+name: Publish the website
+
+# Run each time something is pushed to main, or when started by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Only what publishing needs: read the files, and update GitHub Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Publish one version at a time.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the project files
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Download the building tools
+        run: npm ci
+      - name: Build the website
+        run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: 1
+      - name: Pack up the finished website
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
