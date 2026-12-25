@@ -1,0 +1,60 @@
+---
+// The settings book. Each group of choices is a <fieldset> whose radio buttons share the setting's name.
+const orders = [
+  { value: 'jenny', name: "Jenny's order", note: 'Most important first' },
+  { value: 'title', name: 'A to Z', note: 'Alphabetical, by title' },
+  { value: 'colour', name: 'By colour', note: 'A rainbow on every shelf' },
+];
+---
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="spread">
+    <div class="page left"><h2 id="settings-title">Settings</h2><hr /><p>Change how the bookcase looks.</p></div>
+    <form class="page right" method="dialog">
+      <fieldset>
+        <legend>Arrange the books</legend>
+        {orders.map((o) => <label><input type="radio" name="order" value={o.value} /><span><b>{o.name}</b><small>{o.note}</small></span></label>)}
+      </fieldset>
+      <button class="close">Close the book</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  import { getSetting, setSetting, type Setting } from '../lib/preferences';
+  const dialog = document.querySelector<HTMLDialogElement>('#settings')!;
+  document.querySelector('#open-settings')!.addEventListener('click', () => {
+    dialog.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach((input) => { input.checked = getSetting(input.name as Setting) === input.value; });
+    dialog.showModal();
+  });
+  dialog.addEventListener('change', (event) => { const input = event.target as HTMLInputElement; setSetting(input.name as Setting, input.value); });
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+</script>
+
+<style>
+  dialog { width: min(760px, 94vw); padding: 0; border: 0; background: none; color: var(--ink); overflow: visible; }
+  dialog::backdrop { background: rgb(30 18 8 / .5); backdrop-filter: blur(3px); }
+  .spread {
+    display: grid; grid-template-columns: 1fr 1fr; padding: 12px 14px; border-radius: 8px;
+    background: url(../themes/cottage/pictures/spine-3-flat.webp) center / 100% 100% #7a553d; background-blend-mode: multiply; box-shadow: 0 30px 70px rgb(20 8 0 / .6), 0 4px 10px rgb(20 8 0 / .5);
+  }
+  .page { min-height: 340px; padding: 34px 32px; background: url(../themes/cottage/pictures/paper.webp); }
+  .left { border-radius: 4px 0 0 4px; display: grid; align-content: center; justify-items: center; text-align: center; background: linear-gradient(90deg, transparent 72%, rgb(90 60 30 / .1) 90%, rgb(70 40 15 / .38)), url(../themes/cottage/pictures/paper.webp); box-shadow: -2px 1px 0 #e9dcc0, -4px 2px 0 #d5c4a2; }
+  .right { border-radius: 0 4px 4px 0; background: linear-gradient(270deg, transparent 76%, rgb(90 60 30 / .08) 92%, rgb(70 40 15 / .3)), url(../themes/cottage/pictures/paper.webp); box-shadow: 2px 1px 0 #e9dcc0, 4px 2px 0 #d5c4a2; }
+  h2 { margin: 0; font: 600 2.1rem/1.1 var(--font-title); }
+  hr { width: 70px; margin: 14px; border: 0; border-top: 2px solid #b68a3f; }
+  .left p { margin: 0; font: italic 1.1rem/1.4 var(--font-title); }
+  fieldset { margin: 0; padding: 0; border: 0; }
+  legend { margin-bottom: 12px; font: 600 1.25rem/1.2 var(--font-title); }
+  label { display: flex; align-items: center; gap: 12px; padding: 9px 4px; border-bottom: 1px solid rgb(120 90 50 / .3); cursor: pointer; }
+  input { width: 20px; height: 20px; margin: 0; accent-color: #2c646a; }
+  b { display: block; font-size: 1.08rem; font-weight: 600; } small { font-size: .95rem; color: #5f4a35; }
+  .close { min-height: 44px; margin-top: 24px; padding: 6px 18px; border: 1.5px solid #6b4a35; border-radius: 4px; background: none; color: #4b301d; font: 600 1rem var(--font-plain); cursor: pointer; }
+  .close:hover { background: rgb(107 74 53 / .12); }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] { perspective: 1600px; animation: lift .35s ease-out; }
+    dialog[open] .left { transform-origin: 100% 50%; animation: open .55s ease-out; }
+    @keyframes lift { from { opacity: 0; transform: translateY(40px) scale(.9); } }
+    @keyframes open { from { transform: rotateY(120deg); } }
+  }
+  @media (max-width: 600px) { .spread { grid-template-columns: 1fr; } .page { min-height: 0; padding: 22px; } .left { padding-bottom: 14px; background: url(../themes/cottage/pictures/paper.webp); border-radius: 4px 4px 0 0; } .right { border-radius: 0 0 4px 4px; background: url(../themes/cottage/pictures/paper.webp); } }
+</style>

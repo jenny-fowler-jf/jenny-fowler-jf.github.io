@@ -1,0 +1,4 @@
+import { load } from './develop.mjs'; import { createRequire } from 'node:module'; const sharp = createRequire(import.meta.dirname + '/../package.json')('sharp');
+const c = (x) => (x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14); let x = 0; const list = [];
+for (const n of ['globe', 'map', 'suitcase', 'goggles', 'spines']) { const { w, h, d } = load('thing.' + n), o = Buffer.alloc(w * h * 4); for (let i = 0; i < w * h; i++) { const a = Math.min(1, d[i * 4 + 3]); for (let k = 0; k < 3; k++) o[i * 4 + k] = 255 * Math.min(1, Math.pow(c(Math.max(0, d[i * 4 + k])), 1 / 2.2)); o[i * 4 + 3] = a * 255; } const s = await sharp(o, { raw: { width: w, height: h, channels: 4 } }).resize({ height: 420 }).png().toBuffer({ resolveWithObject: true }); list.push({ input: s.data, left: x, top: 10 }); x += s.info.width + 10; }
+await sharp({ create: { width: x, height: 440, channels: 3, background: '#cdb48f' } }).composite(list).png().toFile('out/sheet.png');

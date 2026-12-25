@@ -1,0 +1,17 @@
+# Downloaded tools and built files: these can always be recreated
+node_modules/
+dist/
+.astro/
+
+# Private or personal files that must never be published
+.env
+.env.*
+[Ii]nspiration/
+
+# Computer clutter
+.DS_Store
+Thumbs.db
+*.log
+
+# The 3D artwork scene: raw renders are huge and can be made again
+artwork/out/

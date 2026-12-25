@@ -1,0 +1,177 @@
+---
+import { arrange, spine, fillerClass, fillerStyle, type BookInfo } from '../lib/arrange';
+import { getBooks, getShelves, getSite } from '../lib/settings';
+import { SPINE_FONTS } from '../themes/cottage/fonts';
+import SettingsBook from './SettingsBook.astro';
+
+const LAPTOP_WIDTH = 845; // shelf width in units before the page can measure itself
+const SETTINGS_WIDTH = 52;
+const sizeOf = ({ title, size, titleSize, font, design }: Awaited<ReturnType<typeof getBooks>>[number]['data']) =>
+  spine(title, size, titleSize, SPINE_FONTS[font], design === 'label' ? 38 : 26);
+const books = await getBooks();
+const all = getShelves();
+const shelves = all.map((shelf, i) => {
+  const mine = books.filter((b) => b.data.shelf === shelf.id);
+  const info: BookInfo[] = mine.map(({ id, data }) => ({ id, title: data.title, importance: data.importance, colour: data.colour, width: sizeOf(data).width }));
+  const last = i === all.length - 1, plan = arrange(info, LAPTOP_WIDTH, 'jenny', shelf.id, last ? SETTINGS_WIDTH : 0);
+  return { ...shelf, info, last, plan, books: plan.order.map((id) => mine.find((b) => b.id === id)!) };
+});
+---
+<h1 class="sr-only">{getSite().title}</h1>
+<div class="case">
+  <div class="backs" aria-hidden="true"></div>
+  {shelves.map((shelf) => (
+    <section aria-labelledby={`shelf-${shelf.id}`}>
+      <h2 class="sr-only" id={`shelf-${shelf.id}`}>{shelf.name}</h2>
+      <div class="shelf" data-shelf={shelf.id} data-reserve={shelf.last ? SETTINGS_WIDTH : 0} data-books={JSON.stringify(shelf.info)} style={`--rows:${shelf.plan.rows}`}>
+        <div class="fillers" aria-hidden="true">
+          {shelf.plan.fillers.map((f) => <i class={fillerClass(f)} style={fillerStyle(f)} />)}
+        </div>
+        <ul>
+          {shelf.books.map(({ id, data }) => {
+            const at = shelf.plan.books.get(id)!;
+            const { width, height, fontSize } = sizeOf(data);
+            const font = SPINE_FONTS[data.font];
+            return (
+              <li data-book={id} style={`--x:${at.x};--row:${at.row};--w:${width};--h:${height};--title:${fontSize};--font:${font.family};--weight:${font.weight};--spine:var(--book-${data.colour});--spine-ink:var(--ink-${data.colour})`}>
+                <a href={`/books/${id}/`} class={`book ${data.design}`}><span>{data.title}</span></a>
+              </li>
+            );
+          })}
+        </ul>
+        {shelf.last && (
+          <div class="settings-place" style={`--w:${SETTINGS_WIDTH - 4};--h:148;--title:17;--font:${SPINE_FONTS.classic.family};--weight:600;--spine:#6b4a35;--spine-ink:var(--foil)`}>
+            <button type="button" class="book bands" id="open-settings" aria-haspopup="dialog"><span>Settings</span></button>
+          </div>
+        )}
+      </div>
+    </section>
+  ))}
+</div>
+<SettingsBook />
+
+<script>
+  import { arrange, fillerClass, fillerStyle, ROW_HEIGHT, type Order } from '../lib/arrange';
+  import { getSetting, onSetting } from '../lib/preferences';
+
+  const shelves = [...document.querySelectorAll<HTMLElement>('.shelf')];
+  const backs = document.querySelector<HTMLElement>('.backs')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let lastWidth = 0;
+  // The shelf width measured in units, so layouts match on every screen size.
+  // Gives 0 if the page has no styles yet, so nothing is laid out until it can be measured.
+  const widthInUnits = (shelf: HTMLElement) => {
+    const width = Math.round(shelf.clientWidth / (shelf.offsetHeight / Number(shelf.style.getPropertyValue('--rows')) / ROW_HEIGHT));
+    return width > 50 && width < 5000 ? width : 0;
+  };
+
+  function layOut(animate: boolean) {
+    if (!shelves.every(widthInUnits)) return;
+    const order = getSetting('order') as Order;
+    let total = 0;
+    for (const shelf of shelves) {
+      const plan = arrange(JSON.parse(shelf.dataset.books!), widthInUnits(shelf), order, shelf.dataset.shelf!, Number(shelf.dataset.reserve));
+      total += plan.rows;
+      shelf.style.setProperty('--rows', String(plan.rows));
+      shelf.querySelector('.fillers')!.replaceChildren(...plan.fillers.map((f) => {
+        const filler = document.createElement('i');
+        filler.className = fillerClass(f);
+        filler.style.cssText = fillerStyle(f);
+        return filler;
+      }));
+      const list = shelf.querySelector('ul')!;
+      const items = new Map([...list.children].map((li) => [(li as HTMLElement).dataset.book!, li as HTMLElement]));
+      const before = new Map([...items].map(([id, li]) => [id, li.getBoundingClientRect()]));
+      for (const id of plan.order) {
+        const li = items.get(id)!;
+        const { x, row } = plan.books.get(id)!;
+        li.style.setProperty('--x', String(x));
+        li.style.setProperty('--row', String(row));
+        list.append(li); // keeps the keyboard order the same as the order you see
+      }
+      if (animate && !calm.matches) {
+        for (const [id, li] of items) {
+          const was = before.get(id)!, now = li.getBoundingClientRect();
+          li.animate([{ transform: `translate(${was.x - now.x}px, ${was.y - now.y}px)` }, { transform: 'none' }], { duration: 550, easing: 'ease-in-out' });
+        }
+      }
+    }
+    // The room picture has three rows. A taller bookcase repeats slices of the same picture.
+    document.querySelector<HTMLElement>('.room')!.style.setProperty('--all-rows', String(Math.max(3, total)));
+    backs.replaceChildren(...(total > 3 ? Array.from({ length: total }, (_, i) => {
+      const back = document.createElement('i');
+      back.style.setProperty('--slice', String(i === 0 ? 0 : i === total - 1 ? 2 : 1));
+      if (i === total - 1) back.className = 'last';
+      return back;
+    }) : []));
+    lastWidth = shelves[0] ? widthInUnits(shelves[0]) : 0;
+  }
+
+  layOut(false);
+  onSetting('order', () => layOut(true));
+  new ResizeObserver(() => { if (shelves[0] && widthInUnits(shelves[0]) !== lastWidth) layOut(false); }).observe(document.querySelector('.case')!);
+</script>
+
+<style>
+  .case { position: relative; }
+  .shelf { position: relative; height: calc(var(--rows) * 186 * var(--u)); }
+  /* the shadow each shelf casts on the books beneath it */
+  .shelf::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: repeating-linear-gradient(transparent 0 calc(12 * var(--u)), rgb(45 22 6 / .42) calc(12 * var(--u)), rgb(45 22 6 / .12) calc(44 * var(--u)), transparent calc(80 * var(--u)), transparent calc(186 * var(--u))); mix-blend-mode: multiply; }
+  .backs :global(i) {
+    display: block; margin: 0 calc(var(--side) * -1 * var(--s)); height: calc(186 * var(--u)); background: var(--room) no-repeat;
+    background-size: calc(var(--iw) * var(--s)) calc(var(--ih) * var(--s));
+    background-position: calc((var(--ix0) - var(--case-left) + var(--side)) * var(--s)) calc((var(--case-top) - var(--iy1) - var(--slice) * var(--row)) * var(--s));
+  }
+  .backs { position: absolute; inset: 0; }
+  .backs :global(.last) { height: calc((var(--row) + .13) * var(--s)); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li, .settings-place, .shelf :global(.filler) {
+    position: absolute; left: calc(var(--x) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u));
+    top: calc((var(--row) * 186 + 186 - var(--h) - var(--lift, 0)) * var(--u));
+  }
+  .settings-place { left: auto; right: calc(3 * var(--u)); top: auto; bottom: 0; }
+
+  /* ---- unnamed books ---- */
+  .shelf :global(.filler) {
+    background: url(../themes/cottage/pictures/spine-1.webp) center / 100% 100% color-mix(in oklab, var(--spine) 66%, #cdb99b);
+    background-blend-mode: multiply; border-radius: 2px 2px 1px 1px; filter: var(--others);
+    box-shadow: inset 0 1px 0 rgb(255 245 220 / .35), calc(2 * var(--u)) 0 calc(4 * var(--u)) rgb(35 16 4 / .55), 0 calc(1.5 * var(--u)) calc(2 * var(--u)) rgb(35 16 4 / .6);
+  }
+  .shelf :global(.filler)::before { content: ''; position: absolute; inset: 0; opacity: .75; }
+  .shelf :global(.bands-1) { background-image: url(../themes/cottage/pictures/spine-0.webp); }
+  .shelf :global(.bands-1)::before { background: linear-gradient(transparent 6%, #cfa85f 6% 7%, transparent 7% 93%, #cfa85f 93% 94%, transparent 94%); }
+  .shelf :global(.bands-2) { background-image: url(../themes/cottage/pictures/spine-2.webp); }
+  .shelf :global(.bands-2)::before { inset: 14% 12% auto; height: 20%; background: #efe4cb; opacity: .8; box-shadow: 0 0 0 1px rgb(120 90 40 / .4); }
+  .shelf :global(.bands-3) { background-image: url(../themes/cottage/pictures/spine-3.webp); }
+  .shelf :global(.flat) { background-image: url(../themes/cottage/pictures/spine-1-flat.webp); border-radius: 2px; box-shadow: inset 0 1px 0 rgb(255 245 220 / .3), 0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(35 16 4 / .6); }
+  .shelf :global(.flat)::before { inset: 22% 16%; height: auto; background: linear-gradient(90deg, #cfa85f 3%, transparent 3% 5%, #cfa85f 5% 6%, transparent 6% 94%, #cfa85f 94% 95%, transparent 95% 97%, #cfa85f 97%); box-shadow: none; }
+  .shelf :global(.lean) { transform: rotate(-6.5deg); transform-origin: 0 100%; }
+
+  /* ---- books you can open ---- */
+  .book {
+    position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; overflow: hidden; cursor: pointer;
+    border-radius: 3px 3px 1px 1px; color: var(--spine-ink); text-decoration: none; filter: var(--books);
+    background: url(../themes/cottage/pictures/spine-1.webp) center / 100% 100% var(--spine); background-blend-mode: multiply;
+    box-shadow: inset 0 1px 0 rgb(255 245 220 / .4), calc(3 * var(--u)) 0 calc(6 * var(--u)) rgb(35 16 4 / .6), 0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(35 16 4 / .6);
+    transform-origin: 50% 100%;
+  }
+  .book span {
+    position: relative; z-index: 1; writing-mode: vertical-rl; max-height: calc(100% - 26 * var(--u));
+    font: var(--weight) calc(var(--title) * var(--u))/1.14 var(--font); text-align: center; text-wrap: balance;
+    text-shadow: 0 1px 1px rgb(0 0 0 / .35);
+  }
+  .book::before { content: ''; position: absolute; inset: calc(7 * var(--u)) 9%; opacity: .85; --gold: linear-gradient(90deg, #b68a3f, #f4dd9f 45%, #b98d42); }
+  .plain::before { background: var(--gold) 0 0 / 100% 1px no-repeat, var(--gold) 0 100% / 100% 1px no-repeat; }
+  .bands { background-image: url(../themes/cottage/pictures/spine-3.webp); }
+  .bands::before { inset: 7% 4%; background: var(--gold) 0 0 / 100% 2px no-repeat, var(--gold) 0 100% / 100% 2px no-repeat; }
+  .label span { padding: calc(9 * var(--u)) calc(4 * var(--u)); background: url(../themes/cottage/pictures/paper.webp); color: #35230f; text-shadow: none; max-height: calc(100% - 22 * var(--u)); box-shadow: 0 0 0 1px #b58f4c, inset 0 0 0 calc(2 * var(--u)) #f6edd8, inset 0 0 0 calc(2 * var(--u) + 1px) #c5a368, 0 1px 3px rgb(30 12 0 / .5); }
+  .label::before { display: none; }
+  .diamonds::before { border: 1.5px solid #d9b96f; outline: 1px solid #d9b96f; outline-offset: calc(-4 * var(--u)); }
+  .waves { background-image: url(../themes/cottage/pictures/spine-2.webp); }
+  .waves::before { inset: calc(8 * var(--u)) 12%; background: radial-gradient(circle at 50% 0, transparent 32%, currentColor 34% 46%, transparent 48%) 0 0 / calc(10 * var(--u)) calc(9 * var(--u)) repeat-x, radial-gradient(circle at 50% 0, transparent 32%, currentColor 34% 46%, transparent 48%) 0 100% / calc(10 * var(--u)) calc(9 * var(--u)) repeat-x; }
+  .book:hover, .book:focus-visible { translate: 0 calc(-7 * var(--u)); scale: 1.07; box-shadow: inset 0 1px 0 rgb(255 245 220 / .4), 0 calc(14 * var(--u)) calc(18 * var(--u)) rgb(30 12 0 / .6); }
+  li:hover, li:focus-within, .settings-place:hover, .settings-place:focus-within { z-index: 4; }
+  .book:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 7px var(--focus); }
+  @media (prefers-reduced-motion: no-preference) { .book { transition: translate .25s ease-out, scale .25s ease-out, box-shadow .25s; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+</style>

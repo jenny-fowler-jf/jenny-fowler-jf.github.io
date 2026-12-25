@@ -1,0 +1,13 @@
+# The shelves in your bookcase, from top to bottom.
+# - To rename a shelf, change its "name".
+# - To move a shelf, move its two lines up or down.
+# - The "id" is what each book uses to say where it lives. Try not to change it.
+
+- id: about-me
+  name: About Me
+
+- id: projects
+  name: Projects
+
+- id: things-that-matter
+  name: Things That Matter to Me

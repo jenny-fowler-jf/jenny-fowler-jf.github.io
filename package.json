@@ -1,0 +1,22 @@
+{
+  "name": "jennys-bookcase",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.0",
+    "@fontsource-variable/josefin-sans": "^6.0.0",
+    "@fontsource/abril-fatface": "^6.0.0",
+    "@fontsource/berkshire-swash": "^6.0.0",
+    "@fontsource/caveat": "^6.0.0",
+    "@fontsource/playfair-display": "^6.0.0",
+    "@fontsource/special-elite": "^6.0.0",
+    "astro": "^7.5.3",
+    "yaml": "^2.9.1"
+  }
+}

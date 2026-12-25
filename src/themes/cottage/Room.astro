@@ -1,0 +1,35 @@
+---
+// The room: a rendered picture, with flames, objects and sunlight on top. The bookcase is the <slot />.
+// Positions come from the same file as the 3D scene, in metres, so everything lines up.
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/josefin-sans';
+import './theme.css';
+import { layouts, bookcase } from '../../../artwork/src/layouts.js';
+import { getObjects } from '../../lib/settings';
+
+const objects = await getObjects();
+const rules = (name: keyof typeof layouts) => {
+  const L = layouts[name] as any, B = bookcase(L), [ix0, ix1, iy0, iy1] = L.image, [fx0, fx1, fy0, fy1] = L.focus;
+  const values = {
+    ix0, ix1, iy0, iy1, iw: ix1 - ix0, ih: iy1 - iy0, fw: fx1 - fx0, fh: fy1 - fy0, cx: (fx0 + fx1) / 2, cy: (fy0 + fy1) / 2,
+    'case-left': B.inner[0], 'case-width': B.inner[1] - B.inner[0], 'case-top': B.top, row: L.book.row, side: B.side,
+    fire: L.fire?.x ?? 0, gx: L.window?.glass[0] ?? 0, gy: L.window?.glass[2] ?? 0, gw: L.window ? L.window.glass[1] - L.window.glass[0] : 0, gh: L.window ? L.window.glass[3] - L.window.glass[2] : 0,
+  };
+  return Object.entries(values).map(([k, v]) => `--${k}:${+v.toFixed(4)}`).join(';');
+};
+const css = `.room{${rules('laptop')}}
+@media (min-width:1700px) and (min-aspect-ratio:17/10){.room{${rules('wide')}}}
+@media (max-width:899px),(max-aspect-ratio:8/5){.room{${rules('phone')}}}`;
+---
+<style is:inline set:html={css}></style>
+<div class="room">
+  <div class="backdrop" aria-hidden="true">
+    <div class="photo"></div>
+    <div class="sun"></div>
+    <div class="fire"><i></i><i></i><i></i></div>
+    {['above-fireplace', 'mantel', 'mantel-hook', 'hearth'].map((position) => (
+      <div class={`spot ${position}`}>{objects.filter((o) => o.position === position).map((o) => <img src={o.src} alt="" class={o.size} />)}</div>
+    ))}
+  </div>
+  <main><slot /></main>
+</div>

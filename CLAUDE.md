@@ -1,0 +1,44 @@
+# Jenny's Bookcase: notes for Claude
+
+A photorealistic bookcase website for Jenny. Astro, static, on GitHub Pages at
+https://jenny-fowler-jf.github.io (repository `jenny-fowler-jf.github.io`).
+
+## Working with Jenny
+- Jenny is new to GitHub, and learning it is a main goal. Jenny runs the main Git and GitHub steps.
+  Give one step at a time, say what they should see, and explain each new idea in plain English.
+- Show the result at the end of each stage, ask what to change, and wait for an OK.
+- Ask before anything that affects the look, the content or what becomes public. Make small technical choices and say so briefly.
+- Never invent facts about Jenny. Mark gaps as **PLACEHOLDER**. Keep Jenny's wording; ask before changing it.
+- Keep LEARNING.md and README.md up to date, in plain English.
+
+## Privacy
+- The repository is public, including drafts and history. Remind Jenny before the first push.
+- Ask before creating the repository or publishing anything. Commits use GitHub's noreply address.
+- Remove location data from photos before they are committed. Never commit the Inspiration folder.
+- No tracking, database, paid services or online map service. Original artwork only.
+
+## Structure
+- `src/content/books/*.md`: one file per shelf book. `src/content/objects/*.md`: room objects, with pictures beside them.
+- `src/settings/`: shelf names and order, site title.
+- `src/themes/cottage/`: colours, fonts, room layout and `pictures/`. Content only uses colour *names*; the theme defines them.
+- `artwork/`: the 3D scene behind the pictures. Not needed to build the site. `src/layouts.js` holds the room's sizes and is shared with the website, so books line up with the shelves. `node render.mjs laptop.day` renders (slow), `node paint.mjs` makes the lake and flames, `node publish.mjs` creates the final pictures. To redo a small area, render `job@left,top,width,height` and run `node patch.mjs`.
+- `src/components/SettingsBook.astro` and `src/lib/preferences.ts`: the settings book. Add future settings there.
+- `src/lib/arrange.ts`: places books on rows, shared by the build and the browser. `src/lib/sun.ts`: Lake District sun from the visitor's clock.
+- `src/content.config.ts`: checks settings and gives friendly errors.
+
+## Decisions
+- Look: photorealistic, light and airy, like a Pinterest interior. Jenny agreed to 3D-rendered pictures in place of SVG drawings. Antique pine, neutral walls, pale stone, greens and blues for the seat and rug.
+- The view is an imagined Lake District lake, facing south-west. Never ask for a visitor's location.
+- Visitors choose Jenny's order, A to Z, or By colour in the settings book, always at the end of the last shelf. Sorting stays within each shelf.
+- Unnamed filler books keep shelves full; they are hidden from screen readers and are not links.
+- Everything Jenny reads lives inside "Tea and a Good Book", never as separate shelf books.
+- Adding or moving content must never need a code change.
+- No visible labels on the bookcase or shelves. Names stay as hidden headings for screen readers.
+- Three layouts: phones and squarish screens show only the bookcase; laptops show the fireplace and bookcase; screens from 1700px wide add the window seat. Jenny's laptop shows pages at about 1280 x 600, so always check that size.
+- Three rows fit the window. More rows scroll past while the room stays still.
+- Each book can choose its own `font` and `titleSize`. Fonts are defined in `src/themes/cottage/fonts.ts`.
+- Titles must stay readable at every time of day. Respect reduced motion and keyboard use.
+
+## Stages
+1 room and bookcase, first commit · 2 publish · 3 opening books · 4 content, ordering, library card ·
+5 atlas · 6 seasonal decorations · 7 phone, accessibility, final checks

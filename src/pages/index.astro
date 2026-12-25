@@ -1,0 +1,7 @@
+---
+import Page from '../components/Page.astro';
+import Bookcase from '../components/Bookcase.astro';
+import Room from '../themes/cottage/Room.astro';
+import { getSite } from '../lib/settings';
+---
+<Page title={getSite().title}><Room><Bookcase /></Room></Page>

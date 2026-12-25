@@ -1,0 +1,46 @@
+# Jenny's Bookcase
+
+My personal website: an bookcase where each book tells you something about me.
+It is built with [Astro](https://astro.build) and will be hosted on GitHub Pages.
+
+## See it on your own computer
+
+1. Open this folder in a terminal.
+2. The first time only, run `npm install`.
+3. Run `npm run dev`, then open <http://localhost:4321>.
+4. Press `Ctrl` + `C` in the terminal to stop.
+
+To preview another time or season, add it to the address:
+`http://localhost:4321/?time=20:30&date=2026-06-21`
+
+## Change things
+
+| To change... | Edit... |
+|---|---|
+| A book | Its file in `src/content/books` |
+| An object in the room | Its file in `src/content/objects` (its picture sits beside it) |
+| Shelf order, and names (read out by screen readers) | `src/settings/shelves.yaml` |
+| The name in the browser tab | `src/settings/site.yaml` |
+
+**Add a book:** copy a file in `src/content/books`, rename it, and edit the settings at the top.
+The file name becomes the book's link, so leave it alone if you only want to change the title.
+
+**Reorder books:** change `importance`. Higher numbers come first. Leave gaps (10, 20, 30), so a
+new book can go between two others without changing them.
+
+**Change a title's lettering:** set `font` to `classic`, `elegant`, `storybook`, `typewriter`, `handwritten`,
+`modern` or `poster`, and `titleSize` to `small`, `medium` or `large`. The spine gets thicker if it needs to.
+
+**Hide a book:** set `draft: true`. It disappears from the website, but anyone can still read the
+file on GitHub.
+
+**Move an object:** change its `position` to `above-fireplace`, `mantel`, `mantel-hook` or `hearth`. To add one, copy a
+file in `src/content/objects` and put its picture beside it. Pictures with a clear background work best.
+Objects show on laptops and larger screens.
+
+## The room pictures
+
+The room was built in 3D with code and turned into pictures, so all the artwork is original. The scene is in the
+`artwork` folder. You don't need it to add books or run the site.
+
+This guide will grow as the site does.
