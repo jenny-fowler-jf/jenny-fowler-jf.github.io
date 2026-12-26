@@ -2,25 +2,35 @@
 // An open book. On a book's own page it is filled in here. On the bookcase it starts empty,
 // and lib/open-book.ts fetches the book's page and fills it when someone picks the book up.
 import { SPINE_FONTS } from '../themes/cottage/fonts';
+import '../themes/cottage/library-card.css';
+import Stamp from './Stamp.astro';
 
 interface Props {
   book?: { data: { title: string; colour: string; font: keyof typeof SPINE_FONTS; status?: string; date?: Date } };
-  note?: string; // a line under the title
+  pageTitle?: string; // when a page inside the book has its own title
+  note?: string;      // a line under the title
+  stamp?: string;
+  date?: Date;
+  datePrefix?: string;
+  back?: { href: string; name: string }; // a link to an earlier page of the same book
 }
-const { book, note } = Astro.props;
+const { book, note, stamp, back, datePrefix } = Astro.props;
 const data = book?.data, font = data && SPINE_FONTS[data.font];
-const date = data?.date?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const title = Astro.props.pageTitle ?? data?.title;
+const day = (Astro.props.date ?? data?.date)?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const date = day && [datePrefix, day].filter(Boolean).join(' ');
 ---
 <dialog id="open-book" aria-labelledby="book-title" open={Boolean(book)}>
   {book && data && font && (<>
     <div class="shade"></div>
-    <article class="spread"
+    <article class="spread" data-cover={data.title}
       style={`--spine:var(--book-${data.colour});--spine-ink:var(--ink-${data.colour});--font:${font.family};--weight:${font.weight};--scale:${font.scale}`}>
       <div class="half left">
         <header class="page">
-          <h2 id="book-title" tabindex="-1">{data.title}</h2>
+          <h2 id="book-title" tabindex="-1">{title}</h2>
           <hr />
           {note && <p>{note}</p>}
+          {stamp && <Stamp status={stamp} />}
           {data.status && <p>{data.status}</p>}
           {date && <p>{date}</p>}
         </header>
@@ -28,12 +38,16 @@ const date = data?.date?.toLocaleDateString('en-GB', { day: 'numeric', month: 'l
       <div class="half right">
         <div class="page">
           <header class="small-title">
-            <h2 tabindex="-1">{data.title}</h2>
+            <h2 tabindex="-1">{title}</h2>
             {(note || data.status || date) && <p>{[note, data.status, date].filter(Boolean).join(' · ')}</p>}
+            {stamp && <Stamp status={stamp} />}
           </header>
           <div class="words"><slot /></div>
         </div>
-        <a class="put-back" href="/">Put the book back</a>
+        <nav aria-label="This book">
+          {back && <a href={back.href}>{back.name}</a>}
+          <a class="put-back" href="/">Put the book back</a>
+        </nav>
       </div>
     </article>
   </>)}
@@ -80,17 +94,18 @@ const date = data?.date?.toLocaleDateString('en-GB', { day: 'numeric', month: 'l
   .words :global(label b) { display: block; font-weight: 600; }
   .words :global(small) { font-size: 1rem; color: #5f4a35; }
 
-  .put-back { display: grid; place-items: center; min-height: 48px; background: linear-gradient(270deg, transparent 78%, rgb(90 60 30 / .08) 93%, rgb(70 40 15 / .3)), url(../themes/cottage/pictures/paper.webp); border-top: 1px solid rgb(120 90 50 / .35); border-radius: 0 0 4px 0; box-shadow: 2px 1px 0 #e9dcc0, 4px 2px 0 #d5c4a2; color: #4b301d; font: 600 1.05rem var(--font-plain); text-underline-offset: 4px; }
-  .put-back:hover { text-decoration-thickness: 2px; }
-  .put-back:focus-visible { outline-offset: -5px; box-shadow: none; }
+  nav { display: flex; min-height: 48px; background: linear-gradient(270deg, transparent 78%, rgb(90 60 30 / .08) 93%, rgb(70 40 15 / .3)), url(../themes/cottage/pictures/paper.webp); border-top: 1px solid rgb(120 90 50 / .35); border-radius: 0 0 4px 0; box-shadow: 2px 1px 0 #e9dcc0, 4px 2px 0 #d5c4a2; }
+  nav a { flex: 1; display: grid; place-items: center; padding: 4px 8px; color: #4b301d; font: 600 1.05rem/1.15 var(--font-plain); text-align: center; text-underline-offset: 4px; }
+  nav a:hover { text-decoration-thickness: 2px; }
+  nav a:focus-visible { outline-offset: -5px; box-shadow: none; }
 
   @media (max-width: 760px) {
     .spread { grid-template-columns: 1fr; width: calc(100vw - 20px); height: calc(100svh - 24px); }
     .left { display: none; }
     .right { padding: 9px; border-radius: 9px; }
-    .right .page, .put-back { background: url(../themes/cottage/pictures/paper.webp); box-shadow: none; }
+    .right .page, nav { background: url(../themes/cottage/pictures/paper.webp); box-shadow: none; }
     .right .page { padding: 26px 24px; border-radius: 4px 4px 0 0; }
-    .put-back { border-radius: 0 0 4px 4px; }
+    nav { border-radius: 0 0 4px 4px; }
     .small-title { display: block; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #b68a3f; }
     h2 { font-size: calc(2.1rem * var(--scale)); }
   }
@@ -101,7 +116,9 @@ const date = data?.date?.toLocaleDateString('en-GB', { day: 'numeric', month: 'l
   dialog :global(.flyer) { transform-origin: 100% 50%; }
   dialog :global(.leaf) { transform-origin: 0 50%; }
   dialog :global(.leaf > *) { position: absolute; inset: 0; backface-visibility: hidden; }
-  dialog :global(.leaf > .half) { display: block; transform: rotateY(180deg); }
+  dialog :global(.leaf > .back) { transform: rotateY(180deg); }
+  dialog :global(.stage .left) { display: block; }
+  dialog :global(.stage > .half) { position: absolute; }
   dialog :global(.front) {
     display: grid; place-items: center; padding: 3rem 2.6rem 3rem 4rem; text-align: center; color: var(--spine-ink); border-radius: 3px 9px 9px 3px;
     background: linear-gradient(90deg, rgb(0 0 0 / .32), rgb(255 255 255 / .12) 3%, rgb(0 0 0 / .22) 6%, transparent 9%), radial-gradient(120% 90% at 40% 30%, transparent 40%, rgb(30 10 0 / .3)), url(../themes/cottage/pictures/leather.webp) 0 0 / 300px, var(--spine); background-blend-mode: normal, normal, multiply, normal;

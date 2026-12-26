@@ -7,7 +7,9 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const pages = new Map<string, Promise<{ title: string; parts: Node[] }>>();
 // Each book is known by its address, such as "/books/swimming/".
 const wanted = () => { const path = location.pathname.replace(/\/*$/, '/'); return path === '/' ? undefined : path; };
-const onShelf = (id: string) => document.querySelector(`.shelf a.book[href="${CSS.escape(id)}"]`)?.parentElement ?? undefined;
+// A book can have pages with their own addresses, such as "/books/tea-and-a-good-book/the-starless-sea/".
+const bookOf = (id: string) => id.match(/^\/books\/[^/]+\//)?.[0] ?? id;
+const onShelf = (id: string) => document.querySelector(`.shelf a.book[href="${CSS.escape(bookOf(id))}"]`)?.parentElement ?? undefined;
 
 let current: string | undefined; // the book that is open now
 let shelfTitle = '';             // the browser tab's title when no book is open
@@ -43,12 +45,52 @@ const make = (className: string, ...children: Node[]) => {
   return element;
 };
 
+/** A copy of a page, just for show. */
+const copyOf = (page: HTMLElement) => {
+  const copy = page.cloneNode(true) as HTMLElement;
+  copy.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+  return copy;
+};
+const makeStage = (spread: HTMLElement, ...children: Node[]) => {
+  const stage = make('stage', ...children);
+  stage.setAttribute('aria-hidden', 'true');
+  stage.style.cssText = ['--spine', '--spine-ink', '--font', '--weight', '--scale'].map((v) => `${v}:${spread.style.getPropertyValue(v)}`).join(';');
+  dialog().append(stage);
+  return stage;
+};
+
+/** Turns to another page of the book that is already open. */
+async function turn(id: string) {
+  const { title, parts } = await load(id), from = current!, forward = id.length > from.length || bookOf(id) !== id;
+  const half = (side: string) => dialog().querySelector<HTMLElement>(`.spread .${side}`)!;
+  const oldLeft = copyOf(half('left')), oldRight = copyOf(half('right')), scrolled = half('right').querySelector('.page')!.scrollTop;
+  dialog().replaceChildren(...parts.map((p) => p.cloneNode(true)));
+  current = id;
+  document.title = title;
+  if (!calm.matches) {
+    // The turning sheet has a page on each side. The old page it hasn't reached yet stays put underneath.
+    const front = forward ? oldRight : copyOf(half('right')), back = forward ? copyOf(half('left')) : oldLeft, under = forward ? oldLeft : oldRight;
+    back.classList.add('back');
+    const leaf = make('leaf', front, back), stage = makeStage(dialog().querySelector('.spread')!, under, leaf);
+    box(leaf, half('right').getBoundingClientRect());
+    if (forward && !half('left').offsetParent) under.remove(); // phones show one page at a time
+    else box(under, half(forward ? 'left' : 'right').getBoundingClientRect());
+    oldRight.querySelector('.page')!.scrollTop = scrolled;
+    await play([[leaf, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-180deg)' }], { duration: 750, easing: 'cubic-bezier(.45,.05,.3,1)', direction: forward ? 'normal' : 'reverse' }]]);
+    stage.remove();
+  }
+  const cameFrom = dialog().querySelector<HTMLElement>(`.words a[href="${CSS.escape(from)}"]`);
+  if (cameFrom && !forward) cameFrom.focus();
+  else focusTitle();
+}
+const focusTitle = () => [...dialog().querySelectorAll<HTMLElement>('.spread h2')].find((h) => h.offsetParent)?.focus({ preventScroll: true });
+
 /** Moves a book between the shelf and the reader. Closing plays the same moves backwards. */
 async function move(id: string, spine: DOMRect, opening: boolean) {
   const spread = dialog().querySelector<HTMLElement>('.spread')!, shade = dialog().querySelector('.shade')!;
   const left = spread.querySelector<HTMLElement>('.left')!, li = onShelf(id)!;
   const cover = spread.querySelector<HTMLElement>('.right')!.getBoundingClientRect(), centre = cover.top + cover.height / 2;
-  const front = () => { const f = make('front', document.createTextNode(spread.querySelector('h2')!.textContent!)); return f; };
+  const front = () => { const f = make('front', document.createTextNode(spread.dataset.cover!)); return f; };
 
   // The flying book: its spine, with the front cover folded back behind the right-hand edge.
   const grow = cover.height / spine.height, copy = li.querySelector('.book')!.cloneNode(true) as HTMLElement, face = front();
@@ -60,15 +102,12 @@ async function move(id: string, spine: DOMRect, opening: boolean) {
   box(flyer, { left: cover.left - spine.width * grow, top: cover.top, width: spine.width * grow, height: cover.height });
 
   // The cover that swings open. Its other side is the left-hand page.
-  const inside = left.cloneNode(true) as HTMLElement;
-  inside.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
+  const inside = copyOf(left);
+  inside.classList.add('back');
   const leaf = make('leaf', front(), inside);
   box(leaf, cover);
 
-  const stage = make('stage', flyer);
-  stage.setAttribute('aria-hidden', 'true');
-  stage.style.cssText = ['--spine', '--spine-ink', '--font', '--weight', '--scale'].map((v) => `${v}:${spread.style.getPropertyValue(v)}`).join(';');
-  dialog().append(stage);
+  const stage = makeStage(spread, flyer);
 
   const x = spine.right - cover.left, y = spine.top + spine.height / 2 - centre, small = 1 / grow;
   const place = (dx: number, dy: number, scale: number, turn: number) => ({ transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale}) rotateY(${turn}deg)` });
@@ -105,7 +144,7 @@ async function open(id: string, animate: boolean) {
   li?.classList.add('out');
   if (animate && li && spine && !calm.matches) await move(id, spine, true);
   // Start at the title, so screen readers read it and the keyboard carries on from there.
-  [...dialog().querySelectorAll<HTMLElement>('.spread h2')].find((h) => h.offsetParent)?.focus({ preventScroll: true });
+  focusTitle();
 }
 
 async function close() {
@@ -129,8 +168,11 @@ function sync() {
     busy = true;
     hurry = false;
     try {
-      if (current) await close();
-      if (id) await open(id, true);
+      if (current && id && bookOf(id) === bookOf(current)) await turn(id);
+      else {
+        if (current) await close();
+        if (id) await open(id, true);
+      }
     } catch { location.reload(); } // for example, no connection: let the browser show the page itself
     busy = false;
   });
@@ -138,7 +180,7 @@ function sync() {
 
 function putBack() {
   if (!current && !busy) return;
-  if (history.state?.fromShelf) history.back();
+  if (history.state?.steps) history.go(-history.state.steps); // straight back to the shelf, past any pages turned
   else { history.pushState(null, '', '/'); sync(); }
 }
 
@@ -153,7 +195,7 @@ export function startBooks() {
       if (!id || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // new tabs still work
       e.preventDefault();
       if (busy) return;
-      history.pushState({ fromShelf: true }, '', id);
+      history.pushState({ steps: 1 }, '', id);
       sync();
     });
     // Get the book ready as soon as someone reaches for it.
@@ -161,10 +203,18 @@ export function startBooks() {
   });
 
   dialog().addEventListener('click', (e) => {
-    const target = e.target as Element;
+    const target = e.target as Element, link = target.closest('a'), path = link?.getAttribute('href');
+    if (path && current && !link!.matches('.put-back') && path.startsWith(bookOf(current)) && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+      e.preventDefault();
+      if (busy || path === current) return;
+      if (history.state?.previous === path) history.back();
+      else { history.pushState({ steps: history.state?.steps ? history.state.steps + 1 : 0, previous: current }, '', path); sync(); }
+      return;
+    }
     if (target.closest('.put-back')) { e.preventDefault(); putBack(); }
     else if (!busy && !target.closest('.spread')) putBack();
   });
+  dialog().addEventListener('pointerover', (e) => { const path = (e.target as Element).closest('.words a')?.getAttribute('href'); if (path && current && path.startsWith(bookOf(current))) load(path).catch(() => {}); });
   dialog().addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); putBack(); } });
   dialog().addEventListener('cancel', (e) => { e.preventDefault(); putBack(); });
   addEventListener('popstate', sync);

@@ -7,7 +7,6 @@ size: medium
 design: label
 font: storybook
 titleSize: medium
+contains: library-card
 draft: false
 ---
-
-**PLACEHOLDER:** Jenny will write this page in stage 4.

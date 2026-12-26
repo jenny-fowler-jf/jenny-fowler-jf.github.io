@@ -19,6 +19,8 @@ https://jenny-fowler-jf.github.io (repository `jenny-fowler-jf.github.io`).
 
 ## Structure
 - `src/content/books/*.md`: one file per shelf book. `src/content/objects/*.md`: room objects, with pictures beside them.
+- `src/content/reading/*.md`: books Jenny has read. `LibraryCard.astro` lists them inside the shelf book with `contains: library-card`, and `src/pages/books/[slug]/[entry].astro` gives each one a page. Moving between pages of one book turns a page.
+- `_template.md` in each content folder is a commented starting point. Files starting with `_` are ignored.
 - `src/settings/`: shelf names and order, site title.
 - `src/themes/cottage/`: colours, fonts, room layout and `pictures/`. Content only uses colour *names*; the theme defines them.
 - `artwork/`: the 3D scene behind the pictures. Not needed to build the site. `src/layouts.js` holds the room's sizes and is shared with the website, so books line up with the shelves. `node render.mjs laptop.day` renders (slow), `node paint.mjs` makes the lake and flames, `node publish.mjs` creates the final pictures. To redo a small area, render `job@left,top,width,height` and run `node patch.mjs`.

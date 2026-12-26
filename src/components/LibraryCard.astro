@@ -1,0 +1,32 @@
+---
+// The library card inside a book with "contains: library-card".
+// When a card is full, the list carries on to another. Styles are in themes/cottage/library-card.css.
+import Stamp from './Stamp.astro';
+import { getReading } from '../lib/settings';
+
+interface Props { bookId: string }
+const { bookId } = Astro.props;
+const LINES = 6;
+const entries = await getReading();
+const cards = Array.from({ length: Math.max(1, Math.ceil(entries.length / LINES)) }, (_, i) => entries.slice(i * LINES, (i + 1) * LINES));
+const shortDate = (date: Date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+{cards.map((lines, i) => (
+  <div class="library-card">
+    <table role="table">
+      <caption><span>Library card</span><span>No. {i + 1}</span></caption>
+      <thead role="rowgroup"><tr role="row">{['Title', 'Author', 'Status', 'Date finished'].map((name) => <th role="columnheader" scope="col">{name}</th>)}</tr></thead>
+      <tbody role="rowgroup">
+        {lines.map(({ id, data }) => (
+          <tr role="row">
+            <td role="cell"><a href={`/books/${bookId}/${id}/`}>{data.title}</a></td>
+            <td role="cell">{data.author}</td>
+            <td role="cell"><Stamp status={data.status} /></td>
+            <td role="cell">{data.finished && shortDate(data.finished)}</td>
+          </tr>
+        ))}
+        {Array.from({ length: LINES - lines.length }, () => <tr class="blank" aria-hidden="true"><td /><td /><td /><td /></tr>)}
+      </tbody>
+    </table>
+  </div>
+))}

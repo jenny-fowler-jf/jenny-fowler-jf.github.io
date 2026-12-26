@@ -1,0 +1,25 @@
+---
+// One page for each book I've read, inside the book that holds the library card.
+import { render } from 'astro:content';
+import Page from '../../../components/Page.astro';
+import Bookcase from '../../../components/Bookcase.astro';
+import OpenBook from '../../../components/OpenBook.astro';
+import Room from '../../../themes/cottage/Room.astro';
+import { getBooks, getReading, getSite } from '../../../lib/settings';
+
+export async function getStaticPaths() {
+  const holders = (await getBooks()).filter((book) => book.data.contains === 'library-card'), reading = await getReading();
+  return holders.flatMap((book) => reading.map((entry) => ({ params: { slug: book.id, entry: entry.id }, props: { book, entry } })));
+}
+const { book, entry } = Astro.props;
+const { title, author, status, finished, where, found } = entry.data;
+const { Content } = await render(entry);
+---
+<Page title={`${title} | ${getSite().title}`}>
+  <Room><Bookcase /></Room>
+  <OpenBook book={book} pageTitle={title} note={author} stamp={status} date={finished} datePrefix="Finished" back={{ href: `/books/${book.id}/`, name: 'Back to the library card' }}>
+    {entry.body?.trim() && <><h3>Thoughts</h3><Content /></>}
+    {where && <><h3>Where I read it</h3><p>{where}</p></>}
+    {found && <><h3>How I found it</h3><p>{found}</p></>}
+  </OpenBook>
+</Page>

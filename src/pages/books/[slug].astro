@@ -3,6 +3,7 @@
 import { render } from 'astro:content';
 import Page from '../../components/Page.astro';
 import Bookcase from '../../components/Bookcase.astro';
+import LibraryCard from '../../components/LibraryCard.astro';
 import OpenBook from '../../components/OpenBook.astro';
 import Room from '../../themes/cottage/Room.astro';
 import { getBooks, getSite } from '../../lib/settings';
@@ -15,5 +16,8 @@ const { Content } = await render(book);
 ---
 <Page title={`${book.data.title} | ${getSite().title}`}>
   <Room><Bookcase /></Room>
-  <OpenBook book={book}><Content /></OpenBook>
+  <OpenBook book={book}>
+    <Content />
+    {book.data.contains === 'library-card' && <LibraryCard bookId={book.id} />}
+  </OpenBook>
 </Page>

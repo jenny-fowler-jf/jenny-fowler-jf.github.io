@@ -1,5 +1,6 @@
 import { parse } from 'yaml';
 import { getCollection } from 'astro:content';
+import { READING_STATUSES } from './colours';
 import shelvesFile from '../settings/shelves.yaml?raw';
 import siteFile from '../settings/site.yaml?raw';
 
@@ -21,6 +22,14 @@ export async function getBooks() {
     }
   }
   return books;
+}
+
+/** The library card: by status, then newest finished first, then A to Z. */
+export async function getReading() {
+  return (await getCollection('reading')).sort((a, b) =>
+    READING_STATUSES.indexOf(a.data.status) - READING_STATUSES.indexOf(b.data.status) ||
+    (b.data.finished?.getTime() ?? 0) - (a.data.finished?.getTime() ?? 0) ||
+    a.data.title.localeCompare(b.data.title, 'en-GB'));
 }
 
 /** Objects around the room, each matched to the picture beside it. */

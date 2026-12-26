@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { BOOK_COLOURS, BOOK_DESIGNS, BOOK_FONTS, OBJECT_POSITIONS } from './lib/colours';
+import { BOOK_COLOURS, BOOK_DESIGNS, BOOK_FONTS, OBJECT_POSITIONS, READING_STATUSES } from './lib/colours';
 
 const choice = <const T extends readonly [string, ...string[]]>(setting: string, options: T) =>
   z.enum(options, { error: `"${setting}" must be one of: ${options.join(', ')}.` });
@@ -19,6 +19,7 @@ const books = defineCollection({
     titleSize: choice('titleSize', ['small', 'medium', 'large']).default('medium'),
     status: z.string().optional(),
     date: z.coerce.date({ error: '"date" must look like 2026-12-25.' }).optional(),
+    contains: choice('contains', ['library-card']).optional(), // something special inside the book
     draft: z.boolean({ error: '"draft" must be true or false.' }).default(false),
   }),
 });
@@ -34,4 +35,17 @@ const objects = defineCollection({
   }),
 });
 
-export const collections = { books, objects };
+// Books I've read, or want to. They live on the library card, never on the shelves.
+const reading = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/reading' }),
+  schema: z.strictObject({
+    title: z.string({ error: 'Every reading entry needs a "title".' }).min(1, 'The "title" is empty.'),
+    author: z.string({ error: 'Every reading entry needs an "author".' }).min(1, 'The "author" is empty.'),
+    status: choice('status', READING_STATUSES),
+    finished: z.coerce.date({ error: '"finished" must look like 2026-12-25. Delete the line if you don\'t have a date.' }).optional(),
+    where: z.string().optional(),
+    found: z.string().optional(),
+  }),
+});
+
+export const collections = { books, objects, reading };

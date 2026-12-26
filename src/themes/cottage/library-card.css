@@ -1,0 +1,28 @@
+/* The library card and its ink stamps, inside "Tea and a Good Book". */
+.library-card { margin: 0 -14px 22px; padding: 14px 16px 16px; border-radius: 7px; background: linear-gradient(rgb(240 214 160 / .55), rgb(232 202 145 / .6)), url(./pictures/paper.webp); box-shadow: 0 1px 0 #fff6de inset, 0 3px 10px rgb(60 35 10 / .38), 0 1px 2px rgb(60 35 10 / .4); }
+.library-card table { width: 100%; border-collapse: collapse; line-height: 1.25; }
+.library-card caption { margin-bottom: 8px; padding-bottom: 7px; border-bottom: 3px double #9b3b32; color: #7d2a23; font: 400 1.12rem/1 'Special Elite', 'Courier New', monospace; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
+.library-card caption span:last-child { float: right; }
+.library-card th { padding: 5px 8px; border-bottom: 1.5px solid #9b3b32; color: #5b3f26; font: 400 .86rem/1.1 'Special Elite', 'Courier New', monospace; text-align: left; vertical-align: bottom; }
+.library-card td { height: 47px; padding: 4px 8px; border-bottom: 1px solid rgb(62 98 122 / .42); font-size: 1rem; }
+.library-card :is(th, td) + :is(th, td) { border-left: 1px solid rgb(155 59 50 / .38); }
+.library-card :is(th, td):first-child { width: 34%; padding-left: 2px; }
+.library-card td a { display: block; padding: 6px 0; color: #1c4f5a; font-weight: 600; }
+.library-card td a:hover { text-decoration-thickness: 2px; }
+
+.stamp { display: inline-block; padding: 5px 7px 2px; border: 2px solid; border-radius: 4px; outline: 1px solid; outline-offset: 1.5px; color: #2c5d3f; font: 400 .84rem/1.05 'Special Elite', 'Courier New', monospace; letter-spacing: .04em; text-align: center; text-transform: uppercase; rotate: -4deg; }
+.stamp.reading-now { color: #1b5a66; rotate: 3deg; }
+.stamp.up-next { color: #37457c; rotate: -2deg; }
+.stamp.favourite { color: #a02a2c; }
+header .stamp { margin: 14px 0 12px; font-size: 1.15rem; padding: 8px 12px 4px; }
+
+/* Phones: each entry becomes two short lines. */
+@media (max-width: 760px) {
+  .library-card { margin-inline: -10px; padding-inline: 12px; }
+  .library-card thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .library-card :is(table, tbody, caption) { display: block; }
+  .library-card tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; min-height: 66px; padding: 5px 0; border-bottom: 1px solid rgb(62 98 122 / .42); }
+  .library-card td, .library-card td:first-child { width: auto; height: auto; padding: 0 2px; border: 0 !important; }
+  .library-card td:nth-child(3) { grid-area: 1 / 2; text-align: right; }
+  .library-card td:nth-child(4) { grid-area: 2 / 2; font-size: .92rem; text-align: right; }
+}

@@ -19,12 +19,20 @@ To preview another time or season, add it to the address:
 | To change... | Edit... |
 |---|---|
 | A book | Its file in `src/content/books` |
+| A book I've read, or want to | Its file in `src/content/reading` |
 | An object in the room | Its file in `src/content/objects` (its picture sits beside it) |
 | Shelf order, and names (read out by screen readers) | `src/settings/shelves.yaml` |
 | The name in the browser tab | `src/settings/site.yaml` |
 
-**Add a book:** copy a file in `src/content/books`, rename it, and edit the settings at the top.
+**Add a book to the shelf:** copy `_template.md` in `src/content/books`, rename it, and edit the settings at the top.
 The file name becomes the book's link, so leave it alone if you only want to change the title.
+
+**Add a book I've read:** copy `_template.md` in `src/content/reading` and rename it. It appears on the library card inside
+"Tea and a Good Book", with its own page. Anything you leave out is simply not shown.
+
+- `status` is `Reading now`, `Up next`, `Favourite` or `Finished`. The card lists them in that order.
+- `finished: 2026-12-25` is optional. The card shows a blank space without it.
+- When a card is full, the list carries on to another one.
 
 **Write in a book:** type below the second `---` in its file. Leave an empty line between paragraphs. Useful Markdown:
 
@@ -46,8 +54,8 @@ new book can go between two others without changing them.
 **Hide a book:** set `draft: true`. It disappears from the website, but anyone can still read the
 file on GitHub.
 
-**Move an object:** change its `position` to `above-fireplace`, `mantel`, `mantel-hook` or `hearth`. To add one, copy a
-file in `src/content/objects` and put its picture beside it. Pictures with a clear background work best.
+**Move an object:** change its `position` to `above-fireplace`, `mantel`, `mantel-hook` or `hearth`. To add one, copy
+`_template.md` in `src/content/objects` and put its picture beside it. Pictures with a clear background work best.
 Objects show on laptops and larger screens.
 
 ## The room pictures

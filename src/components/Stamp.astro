@@ -1,0 +1,6 @@
+---
+// A status, stamped in ink.
+interface Props { status: string }
+const { status } = Astro.props;
+---
+<span class={`stamp ${status.toLowerCase().replaceAll(' ', '-')}`}>{status}</span>
