@@ -39,6 +39,12 @@ Short notes from building this website.
 
 - **"git is not recognized":** PowerShell only reads its list of programs when it opens. Opening a new window fixes it.
 
+## How the books open
+
+- Each book has its own web address, such as `/books/swimming/`. A small **script** (a program that runs in the browser)
+  plays the animation and updates the address, so the back button puts the book back.
+- Some people ask their computer for less movement. For them, the book opens straight away without the animation.
+
 ## The sun
 
 - **Azimuth** is the sun's compass direction. **Elevation** is its height above the horizon.

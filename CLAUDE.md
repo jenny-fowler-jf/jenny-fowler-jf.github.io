@@ -22,7 +22,8 @@ https://jenny-fowler-jf.github.io (repository `jenny-fowler-jf.github.io`).
 - `src/settings/`: shelf names and order, site title.
 - `src/themes/cottage/`: colours, fonts, room layout and `pictures/`. Content only uses colour *names*; the theme defines them.
 - `artwork/`: the 3D scene behind the pictures. Not needed to build the site. `src/layouts.js` holds the room's sizes and is shared with the website, so books line up with the shelves. `node render.mjs laptop.day` renders (slow), `node paint.mjs` makes the lake and flames, `node publish.mjs` creates the final pictures. To redo a small area, render `job@left,top,width,height` and run `node patch.mjs`.
-- `src/components/SettingsBook.astro` and `src/lib/preferences.ts`: the settings book. Add future settings there.
+- `src/pages/settings.astro`, `src/components/SettingsBook.astro` and `src/lib/preferences.ts`: the settings book. It opens exactly like every other book, at `/settings/`. Add future settings there.
+- `src/components/OpenBook.astro` and `src/lib/open-book.ts`: opening books. The address decides which book is open. Every book page is the full room with that book open, so links, the back button and visitors without JavaScript all work. The bookcase fetches that page and animates it.
 - `src/lib/arrange.ts`: places books on rows, shared by the build and the browser. `src/lib/sun.ts`: Lake District sun from the visitor's clock.
 - `src/content.config.ts`: checks settings and gives friendly errors.
 

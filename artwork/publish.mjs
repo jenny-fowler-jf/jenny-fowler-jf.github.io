@@ -23,4 +23,8 @@ const s = load('thing.spines'), unit = s.w / 4.3; for (let i = 0; i < 4; i++) { 
   await sharp(img).webp({ quality: 84 }).toFile(join(to, `spine-${i}.webp`)); await sharp(img).rotate(90).webp({ quality: 84 }).toFile(join(to, `spine-${i}-flat.webp`)); }
 for (let f = 0; f < 3; f++) await sharp(out(`flames-${f}.png`)).webp({ quality: 82 }).toFile(join(to, `flames-${f}.webp`));
 const P = 512, paper = Buffer.alloc(P * P * 3); for (let y = 0; y < P; y++) for (let x = 0; x < P; x++) { const k = .955 + (fbm(x / P, y / P, 4, 4, 5, 3) - .5) * .07 + (fbm(x / P, y / P, 170, 170, 2, 5) - .5) * .06; paper.set([252 * k, 244 * k, 226 * k], (y * P + x) * 3); } await sharp(paper, { raw: { width: P, height: P, channels: 3 } }).webp({ quality: 80 }).toFile(join(to, 'paper.webp'));
+// Leather for book covers: a repeating pebbled grain, lit from the top left
+{ const N = 512, height = (x, y) => { const a = fbm(x / N, y / N, 58, 58, 2, 21), b = fbm(x / N, y / N, 118, 118, 2, 22); return Math.pow(Math.abs(a - .5) * 2, .6) * 1.1 + b * .5; }, hide = Buffer.alloc(N * N), at = (x, y) => height((x + N) % N, (y + N) % N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const light = (at(x + 1, y) - at(x - 1, y)) + (at(x, y + 1) - at(x, y - 1)); hide[y * N + x] = Math.max(0, Math.min(255, 214 + light * 46 + (fbm(x / N, y / N, 3, 3, 3, 23) - .5) * 44)); }
+  await sharp(hide, { raw: { width: N, height: N, channels: 1 } }).webp({ quality: 80 }).toFile(join(to, 'leather.webp')); }
 console.log('Pictures updated');

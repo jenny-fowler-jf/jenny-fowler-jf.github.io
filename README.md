@@ -1,7 +1,8 @@
 # Jenny's Bookcase
 
-My personal website: an bookcase where each book tells you something about me.
-It is built with [Astro](https://astro.build) and will be hosted on GitHub Pages.
+My personal website: a bookcase where each book tells you something about me.
+It is built with [Astro](https://astro.build) and hosted on GitHub Pages at
+<https://jenny-fowler-jf.github.io>.
 
 ## See it on your own computer
 
@@ -24,6 +25,17 @@ To preview another time or season, add it to the address:
 
 **Add a book:** copy a file in `src/content/books`, rename it, and edit the settings at the top.
 The file name becomes the book's link, so leave it alone if you only want to change the title.
+
+**Write in a book:** type below the second `---` in its file. Leave an empty line between paragraphs. Useful Markdown:
+
+- `**bold**` and `*italic*`
+- `## A heading`
+- `[words to click](https://example.com)` for a link
+- `![What the picture shows](./photo.jpg)` for a picture saved beside the file. Remove hidden location data first.
+
+You can also add `status: In progress` and `date: 2026-12-25` to the settings. They appear under the title.
+
+**Share a book:** open it and copy the address, such as `/books/swimming/`. It opens straight at that book.
 
 **Reorder books:** change `importance`. Higher numbers come first. Leave gaps (10, 20, 30), so a
 new book can go between two others without changing them.

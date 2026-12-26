@@ -20,6 +20,7 @@
   --book-sky: #a6c5d3;       --ink-sky: #17313f;
   --book-navy: #2b4260;      --ink-navy: var(--foil);
   --book-lavender: #b6adc9;  --ink-lavender: #2b2340;
+  --book-settings: #6b4a35;  --ink-settings: var(--foil); /* only for the settings book */
   --book-plum: #63445f;      --ink-plum: var(--foil);
 }
 * { box-sizing: border-box; }

@@ -2,7 +2,6 @@
 import { arrange, spine, fillerClass, fillerStyle, type BookInfo } from '../lib/arrange';
 import { getBooks, getShelves, getSite } from '../lib/settings';
 import { SPINE_FONTS } from '../themes/cottage/fonts';
-import SettingsBook from './SettingsBook.astro';
 
 const LAPTOP_WIDTH = 845; // shelf width in units before the page can measure itself
 const SETTINGS_WIDTH = 52;
@@ -40,15 +39,14 @@ const shelves = all.map((shelf, i) => {
           })}
         </ul>
         {shelf.last && (
-          <div class="settings-place" style={`--w:${SETTINGS_WIDTH - 4};--h:148;--title:17;--font:${SPINE_FONTS.classic.family};--weight:600;--spine:#6b4a35;--spine-ink:var(--foil)`}>
-            <button type="button" class="book bands" id="open-settings" aria-haspopup="dialog"><span>Settings</span></button>
+          <div class="settings-place" style={`--w:${SETTINGS_WIDTH - 4};--h:148;--title:17;--font:${SPINE_FONTS.classic.family};--weight:600;--spine:var(--book-settings);--spine-ink:var(--ink-settings)`}>
+            <a href="/settings/" class="book bands"><span>Settings</span></a>
           </div>
         )}
       </div>
     </section>
   ))}
 </div>
-<SettingsBook />
 
 <script>
   import { arrange, fillerClass, fillerStyle, ROW_HEIGHT, type Order } from '../lib/arrange';
@@ -170,6 +168,7 @@ const shelves = all.map((shelf, i) => {
   .waves { background-image: url(../themes/cottage/pictures/spine-2.webp); }
   .waves::before { inset: calc(8 * var(--u)) 12%; background: radial-gradient(circle at 50% 0, transparent 32%, currentColor 34% 46%, transparent 48%) 0 0 / calc(10 * var(--u)) calc(9 * var(--u)) repeat-x, radial-gradient(circle at 50% 0, transparent 32%, currentColor 34% 46%, transparent 48%) 0 100% / calc(10 * var(--u)) calc(9 * var(--u)) repeat-x; }
   .book:hover, .book:focus-visible { translate: 0 calc(-7 * var(--u)); scale: 1.07; box-shadow: inset 0 1px 0 rgb(255 245 220 / .4), 0 calc(14 * var(--u)) calc(18 * var(--u)) rgb(30 12 0 / .6); }
+  .shelf :global(.out) .book { visibility: hidden; } /* it is in your hands */
   li:hover, li:focus-within, .settings-place:hover, .settings-place:focus-within { z-index: 4; }
   .book:focus-visible { outline: 3px solid #fff; outline-offset: 1px; box-shadow: 0 0 0 7px var(--focus); }
   @media (prefers-reduced-motion: no-preference) { .book { transition: translate .25s ease-out, scale .25s ease-out, box-shadow .25s; } }

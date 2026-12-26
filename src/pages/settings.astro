@@ -1,0 +1,13 @@
+---
+// The settings book's own page: the room, with the settings book open.
+import Page from '../components/Page.astro';
+import Bookcase from '../components/Bookcase.astro';
+import OpenBook from '../components/OpenBook.astro';
+import SettingsBook from '../components/SettingsBook.astro';
+import Room from '../themes/cottage/Room.astro';
+import { getSite } from '../lib/settings';
+---
+<Page title={`Settings | ${getSite().title}`}>
+  <Room><Bookcase /></Room>
+  <OpenBook book={{ data: { title: 'Settings', colour: 'settings', font: 'classic' } }} note="Change how the bookcase looks."><SettingsBook /></OpenBook>
+</Page>
