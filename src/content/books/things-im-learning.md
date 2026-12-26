@@ -10,4 +10,6 @@ titleSize: medium
 draft: false
 ---
 
-**PLACEHOLDER:** Jenny will write this page in stage 4.
+- *GitHub*: Building this bookcase
+
+- *Swimming Coaching*

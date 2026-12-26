@@ -4,7 +4,7 @@ shelf: about-me
 importance: 20
 colour: terracotta
 size: medium
-design: label
+design: plain
 font: storybook
 titleSize: medium
 contains: library-card
