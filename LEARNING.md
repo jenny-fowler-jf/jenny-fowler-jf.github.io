@@ -21,6 +21,10 @@ Short notes from building this website.
 | `git status` | Shows what Git can see. It never changes anything, so it's always safe to run |
 | `git add .` | Chose everything in this folder for the next commit |
 | `git commit -m "message"` | Saved a snapshot with a message |
+| `git add` and a file name | Chose just that file for the next commit |
+| `git log --oneline` | Listed my commits, newest first. Press **Q** if it opens in a viewer |
+| `git push` | Sent my commits to GitHub, which publishes them |
+| `Copy-Item` | Made a copy of a template with a new name |
 
 ## Git words
 
@@ -38,12 +42,22 @@ Short notes from building this website.
 ## Problems I've solved
 
 - **"git is not recognized":** PowerShell only reads its list of programs when it opens. Opening a new window fixes it.
+- **I pushed, but nothing changed online:** my files were staged but not committed, so there was nothing to send.
+  `git status` shows this. Green files still need a commit, and "ahead of 'origin/main'" means I still need to push.
 
 ## How the books open
 
 - Each book has its own web address, such as `/books/swimming/`. A small **script** (a program that runs in the browser)
   plays the animation and updates the address, so the back button puts the book back.
 - Some people ask their computer for less movement. For them, the book opens straight away without the animation.
+
+## Adding my own content
+
+- Each book and reading entry is a **Markdown** file: plain text with simple marks, such as `##` for a heading.
+- The settings between the two `---` lines are called **frontmatter**. My words go underneath.
+- To add something, I copy the `_template.md` file in the same folder. Files starting with `_` never show on the site.
+- `importance` sets the order of books on a shelf. `draft: true` hides a book from the site, but its file is still public on GitHub.
+- I can check my changes at `http://localhost:4321` before anyone else sees them.
 
 ## The sun
 
