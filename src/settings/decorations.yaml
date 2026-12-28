@@ -1,0 +1,6 @@
+# Seasonal decorations. Each set is a folder in src/decorations, with its own dates.
+# show can be:
+#   auto        each set appears and disappears by itself, using the visitor's date
+#   off         no decorations at all
+#   christmas   always show this set, whatever the date (use any set's folder name)
+show: auto

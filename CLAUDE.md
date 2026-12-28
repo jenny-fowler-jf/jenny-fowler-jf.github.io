@@ -21,6 +21,7 @@ https://jenny-fowler-jf.github.io (repository `jenny-fowler-jf.github.io`).
 - `src/content/books/*.md`: one file per shelf book. `src/content/objects/*.md`: room objects, with pictures beside them.
 - `src/content/reading/*.md`: books Jenny has read. `LibraryCard.astro` lists them inside the shelf book with `contains: library-card`, and `src/pages/books/[slug]/[entry].astro` gives each one a page. Moving between pages of one book turns a page.
 - `src/content/places/*.md`: one file per place. `Atlas.astro` pins them to a map inside the shelf book with `contains: atlas`; `[entry].astro` also makes the place pages and the index. `src/lib/atlas.ts` turns latitude and longitude into a spot, groups close pins, and is shared with `artwork/atlas.mjs`, which draws `atlas-map.webp` from Natural Earth outlines. A reading entry's `place:` links the two books.
+- `src/decorations/<set>/set.yaml`: seasonal sets with dates, pictures and positions. `src/settings/decorations.yaml` forces one on or turns all off. `src/lib/decoration-sets.ts` reads and checks them at build time, `src/lib/decorations.ts` picks one in the browser, and `src/themes/cottage/decorations.css` says where each position is. Models: `artwork/src/decorations.js`.
 - `scripts/clean-photos.mjs` (`npm run clean-photos`): removes hidden details from photos in `src/content`. Run it before any photo is committed.
 - `_template.md` in each content folder is a commented starting point. Files starting with `_` are ignored.
 - `src/settings/`: shelf names and order, site title.
@@ -38,6 +39,7 @@ https://jenny-fowler-jf.github.io (repository `jenny-fowler-jf.github.io`).
 - Unnamed filler books keep shelves full; they are hidden from screen readers and are not links.
 - Everything Jenny reads lives inside "Tea and a Good Book", never as separate shelf books.
 - Every place lives inside "Places I've Explored". The map's page fold falls in the Atlantic so it never hides Europe. Phones get a map that slides sideways, and the index lists every place in words.
+- Decorations are a separate layer behind the books, so they never cover a title or block a click. Dates follow the visitor's clock and can cross New Year. If sets overlap, the one that began most recently shows. Phones show only the bookcase-top decoration. A set can also swap the room picture with `room:` (`garland` or `summer`), because fairy lights, fire and window are part of the render. Room pictures are `room-<layout>-<time>[-<version>].webp`, and `Room.astro` writes the CSS that picks one. Jenny wants garlands or bunting to replace the bookcase fairy lights, never sit with them.
 - Adding or moving content must never need a code change.
 - No visible labels on the bookcase or shelves. Names stay as hidden headings for screen readers.
 - Three layouts: phones and squarish screens show only the bookcase; laptops show the fireplace and bookcase; screens from 1700px wide add the window seat. Jenny's laptop shows pages at about 1280 x 600, so always check that size.

@@ -5,6 +5,7 @@ import '@fontsource-variable/fraunces';
 import '@fontsource-variable/josefin-sans';
 import './theme.css';
 import { layouts, bookcase } from '../../../artwork/src/layouts.js';
+import Decorations from '../../components/Decorations.astro';
 import { getObjects } from '../../lib/settings';
 
 const objects = await getObjects();
@@ -17,9 +18,13 @@ const rules = (name: keyof typeof layouts) => {
   };
   return Object.entries(values).map(([k, v]) => `--${k}:${+v.toFixed(4)}`).join(';');
 };
-const css = `.room{${rules('laptop')}}
-@media (min-width:1700px) and (min-aspect-ratio:17/10){.room{${rules('wide')}}}
-@media (max-width:899px),(max-aspect-ratio:8/5){.room{${rules('phone')}}}`;
+// Each picture is room-<layout>-<time of day>.webp, or room-<layout>-<time of day>-<version>.webp for a seasonal room.
+const pictures = import.meta.glob<string>('./pictures/room-*.webp', { eager: true, query: '?url&no-inline', import: 'default' });
+const photos = (layout: string) => Object.entries(pictures).map(([path, url]) => [...path.match(/room-(\w+)-(day|golden|night)(?:-([\w-]+))?\.webp$/)!.slice(1), url])
+  .filter(([name]) => name === layout).map(([, phase, version, url]) => `html${phase === 'day' ? '' : `[data-phase='${phase}']`}${version ? `[data-room='${version}']` : ''} .room{--room:url(${url})}`).join('');
+const css = `.room{${rules('laptop')}}${photos('laptop')}
+@media (min-width:1700px) and (min-aspect-ratio:17/10){.room{${rules('wide')}}${photos('wide')}}
+@media (max-width:899px),(max-aspect-ratio:8/5){.room{${rules('phone')}}${photos('phone')}}`;
 ---
 <style is:inline set:html={css}></style>
 <div class="room">
@@ -27,6 +32,7 @@ const css = `.room{${rules('laptop')}}
     <div class="photo"></div>
     <div class="sun"></div>
     <div class="fire"><i></i><i></i><i></i></div>
+    <Decorations />
     {['above-fireplace', 'mantel', 'mantel-hook', 'hearth'].map((position) => (
       <div class={`spot ${position}`}>{objects.filter((o) => o.position === position).map((o) => <img src={o.src} alt="" class={o.size} />)}</div>
     ))}

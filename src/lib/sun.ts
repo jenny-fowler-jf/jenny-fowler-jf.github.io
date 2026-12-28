@@ -44,9 +44,10 @@ export function lightFor({ azimuth, elevation }: { azimuth: number; elevation: n
 }
 
 /** To preview another moment, add for example ?time=20:30&date=2026-06-21 to the address. */
-function clock(): WallClock {
+const asked = typeof location === 'undefined' ? '' : location.search; // kept, so a preview lasts while books open and close
+export function clock(): WallClock {
   const now = new Date();
-  const params = new URLSearchParams(location.search);
+  const params = new URLSearchParams(asked);
   const [, y, m, d] = params.get('date')?.match(/^(\d{4})-(\d\d?)-(\d\d?)$/) ?? [];
   const [, h, min] = params.get('time')?.match(/^(\d\d?):(\d\d)$/) ?? [];
   return {

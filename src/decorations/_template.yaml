@@ -1,0 +1,28 @@
+# To make a new set, create a folder here, such as src/decorations/spring.
+# Copy this file into it, rename it set.yaml, and put your pictures beside it.
+name: Spring
+
+# The first and last day, as "month-day". A set can run past New Year, such as "12-01" to "01-06".
+start: "03-20"
+end: "05-31"
+
+# The version of the room to use. Delete this line for the everyday room.
+#   garland   no fairy lights along the bookcase
+#   summer    no fairy lights along the bookcase, no fire, and an open window (large screens)
+room: garland
+
+# Pictures need a see-through background (.webp or .png).
+# If there is also a picture ending in -night, such as wreath-night.webp, it is used after dark.
+# position must be one of:
+#   bookcase-top    along the top of the bookcase. The picture repeats, so its two ends should join up.
+#                   This is the only position that phones show.
+#   mantel-front    draped along the front of the mantelpiece
+#   mantel-top      standing on the mantelpiece
+#   under-mantel    hanging below the mantelpiece
+#   hearth-left     standing beside the fire
+#   window          hanging on the window (large screens only)
+#   outside         outside the window (large screens only)
+# Add "size: small" under a position to make something smaller.
+decorations:
+  - picture: garland.webp
+    position: bookcase-top

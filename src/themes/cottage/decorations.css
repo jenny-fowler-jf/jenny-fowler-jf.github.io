@@ -1,0 +1,33 @@
+/* Where decorations go in this room, in metres from the fireplace, bookcase or window. The picture always fits inside its space. */
+.decorations { inset: 0; pointer-events: none; }
+.decorations[hidden] { display: none; }
+.decorations i {
+  --from: calc(var(--fire) * 1); --middle: 0; position: absolute;
+  left: calc(var(--x0) + (var(--from) + var(--middle) - var(--wide) / 2) * var(--s)); bottom: calc(var(--y0) + var(--up) * var(--s));
+  width: calc(var(--wide) * var(--s)); height: calc(var(--tall) * var(--s));
+  --picture: var(--day); background: var(--picture) 50% 100% / contain no-repeat;
+  filter: drop-shadow(calc(.012 * var(--s)) calc(.008 * var(--s)) calc(.012 * var(--s)) rgb(50 28 10 / .5));
+}
+html[data-phase='golden'] .decorations i { filter: brightness(.88) sepia(.18) saturate(1.15) drop-shadow(calc(.012 * var(--s)) calc(.008 * var(--s)) calc(.012 * var(--s)) rgb(50 28 10 / .5)); }
+html[data-phase='night'] .decorations i { --picture: var(--after-dark); }
+html[data-phase='night']:not([data-room='summer']) .decorations .under-mantel { filter: brightness(1.45) drop-shadow(calc(.012 * var(--s)) calc(.008 * var(--s)) calc(.012 * var(--s)) rgb(50 28 10 / .5)); } /* lit by the fire */
+
+.decorations .bookcase-top { --from: calc(var(--case-left) + var(--case-width) / 2); --wide: calc(var(--case-width) + .22); --tall: .215; --up: calc(var(--case-top) - .035); background: var(--picture) 0 100% / auto 100% round no-repeat; mask: linear-gradient(90deg, transparent, #000 1.2% 98.8%, transparent); }
+.decorations .mantel-front { --middle: -.012; --wide: 1.68; --tall: .238; --up: .94; }
+.decorations .mantel-top { --middle: .06; --wide: .35; --tall: .2; --up: 1.143; }
+.decorations .under-mantel { --middle: .045; --wide: .63; --tall: .375; --up: .69; }
+.decorations .hearth-left { --middle: -.555; --wide: .43; --tall: .39; --up: .012; background: var(--picture) 50% 100% / contain no-repeat, radial-gradient(closest-side, rgb(45 26 10 / .5), transparent) 55% 100% / 92% 20% no-repeat; }
+.decorations :is(.window, .outside) { --from: calc(var(--gx) + var(--gw) / 2); display: none; }
+.decorations .window { --wide: .42; --tall: .5; --up: calc(var(--gy) + .3); }
+.decorations .outside { --wide: var(--gw); --tall: var(--gh); --up: var(--gy); background-position: 100% 0; background-size: 100% 100%; mask: url(./pictures/window-panes.webp) center / 100% 100%; filter: blur(calc(.0018 * var(--s))) brightness(1.02); }
+html[data-phase='golden'] .decorations .outside { filter: blur(calc(.0018 * var(--s))) brightness(.92) saturate(1.15); }
+html[data-phase='night'] .decorations .outside { filter: blur(calc(.0018 * var(--s))) brightness(.35) saturate(.7); }
+
+.decorations .small { scale: .6; transform-origin: 50% 100%; }
+
+/* The summer room has no fire, and an open window. */
+html[data-room='summer'] .fire { display: none; }
+html[data-room='summer'] .sun { mask-image: url(./pictures/window-panes-summer.webp); }
+
+@media (min-width: 1700px) and (min-aspect-ratio: 17/10) { .decorations :is(.window, .outside) { display: block; } }
+@media (max-width: 899px), (max-aspect-ratio: 8/5) { .decorations :not(.bookcase-top) { display: none; } }
