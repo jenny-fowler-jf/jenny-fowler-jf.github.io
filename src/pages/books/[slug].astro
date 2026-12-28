@@ -3,21 +3,25 @@
 import { render } from 'astro:content';
 import Page from '../../components/Page.astro';
 import Bookcase from '../../components/Bookcase.astro';
+import Atlas from '../../components/Atlas.astro';
 import LibraryCard from '../../components/LibraryCard.astro';
 import OpenBook from '../../components/OpenBook.astro';
 import Room from '../../themes/cottage/Room.astro';
-import { getBooks, getSite } from '../../lib/settings';
+import { INDEX, getBooks, getSite } from '../../lib/settings';
 
 export async function getStaticPaths() {
   return (await getBooks()).map((book) => ({ params: { slug: book.id }, props: { book } }));
 }
 const { book } = Astro.props;
 const { Content } = await render(book);
+const atlas = book.data.contains === 'atlas';
 ---
 <Page title={`${book.data.title} | ${getSite().title}`}>
   <Room><Bookcase /></Room>
-  <OpenBook book={book}>
-    <Content />
+  <OpenBook book={book} across={atlas} back={atlas ? { href: `/books/${book.id}/${INDEX}/`, name: 'Index of places' } : undefined}>
+    {atlas && <Atlas slot="left" book={book} side="left" />}
+    {atlas && <Atlas book={book} side="right" />}
+    {!atlas && <Content />}
     {book.data.contains === 'library-card' && <LibraryCard bookId={book.id} />}
   </OpenBook>
 </Page>

@@ -1,0 +1,33 @@
+---
+// The world map inside a book with "contains: atlas". It lies across both pages, so each side shows half of it.
+// Phones show one page at a time, so there the right-hand page holds a whole map that slides sideways.
+import { HEIGHT, WIDTH, getPins } from '../lib/atlas';
+import { getPlaces } from '../lib/settings';
+
+interface Props { book: { id: string; data: { title: string } }; side: 'left' | 'right' }
+const { book, side } = Astro.props;
+const pins = getPins(await getPlaces());
+const maps = side === 'left' ? [{ name: 'half-map west', shown: pins.filter((p) => p.x < WIDTH / 2) }]
+  : [{ name: 'half-map east', shown: pins.filter((p) => p.x >= WIDTH / 2) }, { name: 'whole', shown: pins }];
+---
+{maps.map(({ name, shown }) => {
+  const map = (
+    <div class={`map ${name}`} style={`--ratio:${WIDTH / HEIGHT}`}>
+      <div class="sheet">
+        {name.includes('west') && <div class="cartouche"><h2 id="book-title" tabindex="-1">{book.data.title}</h2><p>Choose a pin</p></div>}
+        {shown.map((pin) => {
+          const at = `left:${((pin.x / WIDTH) * 100).toFixed(2)}%;top:${((pin.y / HEIGHT) * 100).toFixed(2)}%`;
+          const [first] = pin.places, side = `${pin.x / WIDTH % 0.5 > 0.3 ? 'opens-left' : ''} ${pin.y / HEIGHT > 0.6 ? 'opens-up' : ''}`;
+          return pin.places.length === 1
+            ? <a class={`pin ${side}`} style={at} href={`/books/${book.id}/${first.id}/`}><span class="name">{first.data.name}</span></a>
+            : <details class={`pin ${side}`} style={at}>
+                <summary aria-label={`${pin.places.length} places: ${pin.places.map((p) => p.data.name).join(', ')}`}><b>{pin.places.length}</b></summary>
+                <ul role="list">{pin.places.map((p) => <li><a href={`/books/${book.id}/${p.id}/`}>{p.data.name}</a></li>)}</ul>
+              </details>;
+        })}
+      </div>
+    </div>
+  );
+  return name === 'whole' ? <div class="map-window" tabindex="0" role="region" aria-label="World map. Slide sideways to see more.">{map}</div> : map;
+})}
+{side === 'right' && pins.length === 0 && <p>No places yet.</p>}

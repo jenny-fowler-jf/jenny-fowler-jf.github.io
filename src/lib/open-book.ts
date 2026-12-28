@@ -59,14 +59,18 @@ const makeStage = (spread: HTMLElement, ...children: Node[]) => {
   return stage;
 };
 
+// How deep a page is inside its book. In the atlas, the index comes between the map and the places.
+const depth = (id: string) => (id === bookOf(id) ? 0 : id.endsWith('/index-of-places/') ? 1 : 2);
+
 /** Turns to another page of the book that is already open. */
 async function turn(id: string) {
-  const { title, parts } = await load(id), from = current!, forward = id.length > from.length || bookOf(id) !== id;
+  const { title, parts } = await load(id), from = current!, forward = depth(id) >= depth(from);
   const half = (side: string) => dialog().querySelector<HTMLElement>(`.spread .${side}`)!;
   const oldLeft = copyOf(half('left')), oldRight = copyOf(half('right')), scrolled = half('right').querySelector('.page')!.scrollTop;
   dialog().replaceChildren(...parts.map((p) => p.cloneNode(true)));
   current = id;
   document.title = title;
+  showPins();
   if (!calm.matches) {
     // The turning sheet has a page on each side. The old page it hasn't reached yet stays put underneath.
     const front = forward ? oldRight : copyOf(half('right')), back = forward ? copyOf(half('left')) : oldLeft, under = forward ? oldLeft : oldRight;
@@ -79,9 +83,16 @@ async function turn(id: string) {
     await play([[leaf, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-180deg)' }], { duration: 750, easing: 'cubic-bezier(.45,.05,.3,1)', direction: forward ? 'normal' : 'reverse' }]]);
     stage.remove();
   }
-  const cameFrom = dialog().querySelector<HTMLElement>(`.words a[href="${CSS.escape(from)}"]`);
-  if (cameFrom && !forward) cameFrom.focus();
+  // Going back? Carry on from the link that was used, or from the shared pin it is inside.
+  const links = [...dialog().querySelectorAll<HTMLElement>(`.spread a[href="${CSS.escape(from)}"]`)].flatMap((a) => [a, a.closest('details')?.querySelector('summary')]);
+  const cameFrom = links.find((a) => a?.checkVisibility());
+  if (cameFrom && !forward) cameFrom.focus({ preventScroll: true });
   else focusTitle();
+}
+/** On phones the map is wider than the page, so start with the pins in view. */
+function showPins() {
+  const map = dialog().querySelector<HTMLElement>('.map-window'), pins = [...(map?.querySelectorAll<HTMLElement>('.pin') ?? [])];
+  if (map && pins.length) map.scrollLeft = pins.reduce((sum, pin) => sum + pin.offsetLeft, 0) / pins.length - map.clientWidth / 2;
 }
 const focusTitle = () => [...dialog().querySelectorAll<HTMLElement>('.spread h2')].find((h) => h.offsetParent)?.focus({ preventScroll: true });
 
@@ -142,6 +153,7 @@ async function open(id: string, animate: boolean) {
   current = id;
   document.title = title;
   li?.classList.add('out');
+  showPins();
   if (animate && li && spine && !calm.matches) await move(id, spine, true);
   // Start at the title, so screen readers read it and the keyboard carries on from there.
   focusTitle();
@@ -203,8 +215,10 @@ export function startBooks() {
   });
 
   dialog().addEventListener('click', (e) => {
-    const target = e.target as Element, link = target.closest('a'), path = link?.getAttribute('href');
-    if (path && current && !link!.matches('.put-back') && path.startsWith(bookOf(current)) && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+    const target = e.target as Element;
+    dialog().querySelectorAll<HTMLDetailsElement>('.pin[open]').forEach((list) => { if (!list.contains(target)) list.open = false; });
+    const link = target.closest('a'), path = link?.getAttribute('href');
+    if (path && current && !link!.matches('.put-back') && path.startsWith('/books/') && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
       e.preventDefault();
       if (busy || path === current) return;
       if (history.state?.previous === path) history.back();
@@ -214,8 +228,13 @@ export function startBooks() {
     if (target.closest('.put-back')) { e.preventDefault(); putBack(); }
     else if (!busy && !target.closest('.spread')) putBack();
   });
-  dialog().addEventListener('pointerover', (e) => { const path = (e.target as Element).closest('.words a')?.getAttribute('href'); if (path && current && path.startsWith(bookOf(current))) load(path).catch(() => {}); });
-  dialog().addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); putBack(); } });
+  dialog().addEventListener('pointerover', (e) => { const path = (e.target as Element).closest('.spread a')?.getAttribute('href'); if (path?.startsWith('/books/')) load(path).catch(() => {}); });
+  dialog().addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    const list = dialog().querySelector<HTMLDetailsElement>('.pin[open]'); // a shared pin's list closes first
+    if (list) { list.open = false; list.querySelector('summary')!.focus(); } else putBack();
+  });
   dialog().addEventListener('cancel', (e) => { e.preventDefault(); putBack(); });
   addEventListener('popstate', sync);
 

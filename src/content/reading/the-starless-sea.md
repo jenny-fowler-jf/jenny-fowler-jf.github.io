@@ -3,6 +3,7 @@ title: "The Starless Sea"
 author: "Erin Morgenstern"
 status: Favourite
 where: "Turunç, Turkey"
+place: turunc
 found: "In a small donation library while I was on holiday"
 ---
 

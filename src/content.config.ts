@@ -19,7 +19,7 @@ const books = defineCollection({
     titleSize: choice('titleSize', ['small', 'medium', 'large']).default('medium'),
     status: z.string().optional(),
     date: z.coerce.date({ error: '"date" must look like 2026-12-25.' }).optional(),
-    contains: choice('contains', ['library-card']).optional(), // something special inside the book
+    contains: choice('contains', ['library-card', 'atlas']).optional(), // something special inside the book
     draft: z.boolean({ error: '"draft" must be true or false.' }).default(false),
   }),
 });
@@ -44,8 +44,21 @@ const reading = defineCollection({
     status: choice('status', READING_STATUSES),
     finished: z.coerce.date({ error: '"finished" must look like 2026-12-25. Delete the line if you don\'t have a date.' }).optional(),
     where: z.string().optional(),
+    place: z.string().optional(), // the file name of a place in the atlas, such as turunc
     found: z.string().optional(),
   }),
 });
 
-export const collections = { books, objects, reading };
+// Places I've been. They live in the atlas, never on the shelves.
+const places = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/places' }),
+  schema: z.strictObject({
+    name: z.string({ error: 'Every place needs a "name".' }).min(1, 'The "name" is empty.'),
+    country: z.string({ error: 'Every place needs a "country".' }).min(1, 'The "country" is empty.'),
+    latitude: z.number({ error: '"latitude" must be a number, such as 36.77. South of the equator starts with a minus.' }).min(-56, 'The map stops at latitude -56, so this place is too far south.').max(81, 'The map stops at latitude 81. Are latitude and longitude the right way round?'),
+    longitude: z.number({ error: '"longitude" must be a number, such as 28.25. West of London starts with a minus.' }).min(-180, '"longitude" must be between -180 and 180.').max(180, '"longitude" must be between -180 and 180.'),
+    visited: z.union([z.string(), z.number()], { error: '"visited" needs quotation marks, such as "June 2025".' }).transform(String).optional(),
+  }),
+});
+
+export const collections = { books, objects, reading, places };

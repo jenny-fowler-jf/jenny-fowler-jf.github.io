@@ -20,6 +20,8 @@ https://jenny-fowler-jf.github.io (repository `jenny-fowler-jf.github.io`).
 ## Structure
 - `src/content/books/*.md`: one file per shelf book. `src/content/objects/*.md`: room objects, with pictures beside them.
 - `src/content/reading/*.md`: books Jenny has read. `LibraryCard.astro` lists them inside the shelf book with `contains: library-card`, and `src/pages/books/[slug]/[entry].astro` gives each one a page. Moving between pages of one book turns a page.
+- `src/content/places/*.md`: one file per place. `Atlas.astro` pins them to a map inside the shelf book with `contains: atlas`; `[entry].astro` also makes the place pages and the index. `src/lib/atlas.ts` turns latitude and longitude into a spot, groups close pins, and is shared with `artwork/atlas.mjs`, which draws `atlas-map.webp` from Natural Earth outlines. A reading entry's `place:` links the two books.
+- `scripts/clean-photos.mjs` (`npm run clean-photos`): removes hidden details from photos in `src/content`. Run it before any photo is committed.
 - `_template.md` in each content folder is a commented starting point. Files starting with `_` are ignored.
 - `src/settings/`: shelf names and order, site title.
 - `src/themes/cottage/`: colours, fonts, room layout and `pictures/`. Content only uses colour *names*; the theme defines them.
@@ -35,6 +37,7 @@ https://jenny-fowler-jf.github.io (repository `jenny-fowler-jf.github.io`).
 - Visitors choose Jenny's order, A to Z, or By colour in the settings book, always at the end of the last shelf. Sorting stays within each shelf.
 - Unnamed filler books keep shelves full; they are hidden from screen readers and are not links.
 - Everything Jenny reads lives inside "Tea and a Good Book", never as separate shelf books.
+- Every place lives inside "Places I've Explored". The map's page fold falls in the Atlantic so it never hides Europe. Phones get a map that slides sideways, and the index lists every place in words.
 - Adding or moving content must never need a code change.
 - No visible labels on the bookcase or shelves. Names stay as hidden headings for screen readers.
 - Three layouts: phones and squarish screens show only the bookcase; laptops show the fireplace and bookcase; screens from 1700px wide add the window seat. Jenny's laptop shows pages at about 1280 x 600, so always check that size.

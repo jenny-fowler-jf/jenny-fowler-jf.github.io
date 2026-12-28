@@ -3,6 +3,7 @@
 // and lib/open-book.ts fetches the book's page and fills it when someone picks the book up.
 import { SPINE_FONTS } from '../themes/cottage/fonts';
 import '../themes/cottage/library-card.css';
+import '../themes/cottage/atlas.css';
 import Stamp from './Stamp.astro';
 
 interface Props {
@@ -12,9 +13,10 @@ interface Props {
   stamp?: string;
   date?: Date;
   datePrefix?: string;
-  back?: { href: string; name: string }; // a link to an earlier page of the same book
+  back?: { href: string; name: string }; // a link to another page of the same book
+  across?: boolean; // the content fills both pages, edge to edge, and shows its own title
 }
-const { book, note, stamp, back, datePrefix } = Astro.props;
+const { book, note, stamp, back, datePrefix, across } = Astro.props;
 const data = book?.data, font = data && SPINE_FONTS[data.font];
 const title = Astro.props.pageTitle ?? data?.title;
 const day = (Astro.props.date ?? data?.date)?.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -25,22 +27,24 @@ const date = day && [datePrefix, day].filter(Boolean).join(' ');
     <div class="shade"></div>
     <article class="spread" data-cover={data.title}
       style={`--spine:var(--book-${data.colour});--spine-ink:var(--ink-${data.colour});--font:${font.family};--weight:${font.weight};--scale:${font.scale}`}>
-      <div class="half left">
-        <header class="page">
+      <div class:list={['half left', { across }]}>
+        {across ? <div class="page"><slot name="left" /></div> : <header class="page">
           <h2 id="book-title" tabindex="-1">{title}</h2>
           <hr />
           {note && <p>{note}</p>}
           {stamp && <Stamp status={stamp} />}
           {data.status && <p>{data.status}</p>}
           {date && <p>{date}</p>}
-        </header>
+          <slot name="title-page" />
+        </header>}
       </div>
-      <div class="half right">
+      <div class:list={['half right', { across }]}>
         <div class="page">
           <header class="small-title">
             <h2 tabindex="-1">{title}</h2>
             {(note || data.status || date) && <p>{[note, data.status, date].filter(Boolean).join(' · ')}</p>}
             {stamp && <Stamp status={stamp} />}
+            <slot name="small-title" />
           </header>
           <div class="words"><slot /></div>
         </div>

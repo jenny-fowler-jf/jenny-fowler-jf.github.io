@@ -24,9 +24,28 @@ export async function getBooks() {
   return books;
 }
 
+/** Places in the atlas, by country and then name. */
+export async function getPlaces() {
+  const places = await getCollection('places');
+  if (places.some((place) => place.id === INDEX)) throw new Error(`A place file can't be called "${INDEX}.md", because the atlas uses that name for its index. Please rename it.`);
+  return places.sort((a, b) => a.data.country.localeCompare(b.data.country, 'en-GB') || a.data.name.localeCompare(b.data.name, 'en-GB'));
+}
+export const INDEX = 'index-of-places';
+
+/** The address of the book that contains something special, if it's on the shelf. */
+export const bookWith = async (contains: 'atlas' | 'library-card') => { const book = (await getBooks()).find((b) => b.data.contains === contains); return book && `/books/${book.id}/`; };
+
 /** The library card: by status, then newest finished first, then A to Z. */
 export async function getReading() {
-  return (await getCollection('reading')).sort((a, b) =>
+  const reading = await getCollection('reading'), places = await getPlaces();
+  for (const { id, data } of reading) {
+    if (data.place && !places.some((place) => place.id === data.place)) {
+      throw new Error(
+        `The reading file "${id}.md" has a place called "${data.place}", which doesn't exist. ` +
+        `Use the name of a file in src/content/places, without .md: ${places.map((place) => place.id).join(', ')}.`);
+    }
+  }
+  return reading.sort((a, b) =>
     READING_STATUSES.indexOf(a.data.status) - READING_STATUSES.indexOf(b.data.status) ||
     (b.data.finished?.getTime() ?? 0) - (a.data.finished?.getTime() ?? 0) ||
     a.data.title.localeCompare(b.data.title, 'en-GB'));

@@ -1,0 +1,13 @@
+---
+// A passport-style stamp made from a place's name and country. The shape and ink are picked from the name, so each place keeps its own.
+interface Props { name: string; country: string; visited?: string }
+const { name, country, visited } = Astro.props;
+const pick = [...(name + country)].reduce((sum, letter) => sum * 31 + letter.codePointAt(0)! >>> 0, 7);
+const shape = Math.max(name.length, country.length) < 10 ? ['round', 'oval', 'box'][pick % 3] : 'box', ink = ['#1b5a66', '#a02a2c', '#37457c', '#2c5d3f', '#6b3a68'][Math.floor(pick / 3) % 5];
+---
+<div class={`passport ${shape}`} style={`--ink-colour:${ink};--tilt:${(pick % 13) - 6}deg`} aria-hidden="true">
+  <span class="country">{country}</span>
+  <svg viewBox="0 0 64 26"><path d="M61 13c0-2-3-3-7-3H42L28 0h-5l7 10H15L9 5H5l4 8-4 8h4l6-5h15l-7 10h5l14-10h12c4 0 7-1 7-3z" /></svg>
+  <span class="town">{name}</span>
+  {visited && <span class="when">{visited}</span>}
+</div>

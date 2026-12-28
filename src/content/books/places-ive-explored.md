@@ -7,7 +7,6 @@ size: large
 design: diamonds
 font: elegant
 titleSize: medium
+contains: atlas
 draft: false
 ---
-
-**PLACEHOLDER:** Jenny will write this page in stage 4.

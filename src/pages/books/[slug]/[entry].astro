@@ -1,25 +1,52 @@
 ---
-// One page for each book I've read, inside the book that holds the library card.
+// Pages inside a shelf book: one for each book on the library card, one for each place in the atlas, and the atlas's index.
 import { render } from 'astro:content';
 import Page from '../../../components/Page.astro';
 import Bookcase from '../../../components/Bookcase.astro';
 import OpenBook from '../../../components/OpenBook.astro';
+import PassportStamp from '../../../components/PassportStamp.astro';
 import Room from '../../../themes/cottage/Room.astro';
-import { getBooks, getReading, getSite } from '../../../lib/settings';
+import { INDEX, bookWith, getBooks, getPlaces, getReading, getSite } from '../../../lib/settings';
 
 export async function getStaticPaths() {
-  const holders = (await getBooks()).filter((book) => book.data.contains === 'library-card'), reading = await getReading();
-  return holders.flatMap((book) => reading.map((entry) => ({ params: { slug: book.id, entry: entry.id }, props: { book, entry } })));
+  const books = await getBooks(), reading = await getReading(), places = await getPlaces();
+  return books.flatMap((book) => {
+    const page = (entry: string, props: object) => ({ params: { slug: book.id, entry }, props: { book, ...props } });
+    if (book.data.contains === 'library-card') return reading.map((entry) => page(entry.id, { entry }));
+    if (book.data.contains === 'atlas') return [page(INDEX, {}), ...places.map((place) => page(place.id, { place }))];
+    return [];
+  });
 }
-const { book, entry } = Astro.props;
-const { title, author, status, finished, where, found } = entry.data;
-const { Content } = await render(entry);
+const { book, entry, place } = Astro.props;
+const home = `/books/${book.id}/`, title = entry?.data.title ?? place?.data.name ?? 'Index of places';
+const Content = entry || place ? (await render(entry ?? place)).Content : undefined;
+const places = await getPlaces(), countries = [...new Set(places.map((p) => p.data.country))];
+const atlas = await bookWith('atlas'), card = await bookWith('library-card');
+const readHere = place && card ? (await getReading()).filter((r) => r.data.place === place.id) : [];
 ---
 <Page title={`${title} | ${getSite().title}`}>
   <Room><Bookcase /></Room>
-  <OpenBook book={book} pageTitle={title} note={author} stamp={status} date={finished} datePrefix="Finished" back={{ href: `/books/${book.id}/`, name: 'Back to the library card' }}>
-    {entry.body?.trim() && <><h3>Thoughts</h3><Content /></>}
-    {where && <><h3>Where I read it</h3><p>{where}</p></>}
-    {found && <><h3>How I found it</h3><p>{found}</p></>}
-  </OpenBook>
+  {entry && (
+    <OpenBook book={book} pageTitle={title} note={entry.data.author} stamp={entry.data.status} date={entry.data.finished} datePrefix="Finished" back={{ href: home, name: 'Back to the library card' }}>
+      {entry.body?.trim() && <><h3>Thoughts</h3><Content /></>}
+      {(entry.data.where || entry.data.place) && <><h3>Where I read it</h3><p>{((name: string) => entry.data.place && atlas ? <a href={`${atlas}${entry.data.place}/`}>{name}</a> : name)(entry.data.where ?? places.find((p) => p.id === entry.data.place)!.data.name)}</p></>}
+      {entry.data.found && <><h3>How I found it</h3><p>{entry.data.found}</p></>}
+    </OpenBook>
+  )}
+  {place && (
+    <OpenBook book={book} pageTitle={title} note={[place.data.country, place.data.visited].filter(Boolean).join(' · ')} back={{ href: home, name: 'Back to the map' }}>
+      <PassportStamp slot="title-page" {...place.data} />
+      <PassportStamp slot="small-title" {...place.data} />
+      <Content />
+      {readHere.length > 0 && <><h3>What I read here</h3><ul>{readHere.map((r) => <li><a href={`${card}${r.id}/`}>{r.data.title}</a></li>)}</ul></>}
+    </OpenBook>
+  )}
+  {!entry && !place && (
+    <OpenBook book={book} pageTitle={title} back={{ href: home, name: 'Back to the map' }}>
+      {countries.map((country) => (
+        <><h3>{country}</h3><ul class="places" role="list">{places.filter((p) => p.data.country === country).map((p) => <li><a href={`${home}${p.id}/`}>{p.data.name}</a>{p.data.visited && <span>{p.data.visited}</span>}</li>)}</ul></>
+      ))}
+      {places.length === 0 && <p>No places yet.</p>}
+    </OpenBook>
+  )}
 </Page>

@@ -59,6 +59,12 @@ Short notes from building this website.
 - `importance` sets the order of books on a shelf. `draft: true` hides a book from the site, but its file is still public on GitHub.
 - I can check my changes at `http://localhost:4321` before anyone else sees them.
 
+## The atlas
+
+- **Latitude** is how far north or south a place is, and **longitude** is how far east or west. South and west are minus numbers.
+- A flat map has to stretch a round world. The rule for doing that is called a **projection**.
+- Photos can hide details inside the file, such as where they were taken. `npm run clean-photos` removes them.
+
 ## The sun
 
 - **Azimuth** is the sun's compass direction. **Elevation** is its height above the horizon.
