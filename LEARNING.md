@@ -65,6 +65,19 @@ Short notes from building this website.
 - A flat map has to stretch a round world. The rule for doing that is called a **projection**.
 - Photos can hide details inside the file, such as where they were taken. `npm run clean-photos` removes them.
 
+## Seasonal decorations
+
+- **YAML** (`.yaml`) files hold settings as simple `name: value` lines. Spaces at the start of a line matter.
+- The website is built once, but the visitor's browser checks the date. That's how decorations can change without a new commit.
+- Adding `?decorations=autumn` to an address passes it a small instruction, called a **query**. It only affects what I see.
+
+## Branches and pull requests
+
+- A new **branch** lets me save work beside `main` without changing the live website. `git switch -c name` makes one, and `git switch main` goes back.
+- A **pull request** is a page on GitHub that shows what a branch would change, so I can look it over first.
+- **Merging** the pull request adds the branch to `main`, and that publishes the website.
+- After merging, `git pull` brings the new `main` down to my laptop.
+
 ## The sun
 
 - **Azimuth** is the sun's compass direction. **Elevation** is its height above the horizon.

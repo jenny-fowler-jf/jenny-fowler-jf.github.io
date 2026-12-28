@@ -15,5 +15,7 @@ export const looks = {
   golden: { day: [.6, .46, .37], evening: [.34, .36, .4], exposure: 1.1 },
   night: { day: [.045, .06, .095], evening: [.82, .86, .98], exposure: 1.1, saturation: .86 },
 };
+// Summer evenings are lighter, and there is no fire to brighten the room.
+export const summerLooks = { ...looks, golden: { ...looks.golden, evening: [.4, .42, .46], exposure: 1.2 }, night: { day: [.07, .09, .13], evening: [1, 1.02, 1.1], exposure: 1.4, saturation: .86 } };
 if (process.argv[1] === import.meta.filename) { const n = process.argv[2], day = load(n + '.day'); let eve; try { eve = load(n + '.evening'); } catch {}
   for (const [k, g] of Object.entries(looks)) if (eve || k === 'day') await develop([{ img: day, gain: g.day }, ...(eve ? [{ img: eve, gain: g.evening }] : [])], g).png().toFile(join(import.meta.dirname, 'out', `${n}-${k}.png`)); }

@@ -1,0 +1,16 @@
+---
+// Seasonal decorations: every set is here but hidden, and lib/decorations.ts shows the right one.
+// Hidden sets don't download their pictures. Where each position is belongs to the theme (decorations.css).
+import { getDecorations } from '../lib/decoration-sets';
+import '../themes/cottage/decorations.css';
+const { show, sets } = getDecorations();
+---
+{sets.map((set) => (
+  <div class="decorations" data-set={set.id} data-start={set.start} data-end={set.end} data-show={show} data-room={set.room} hidden>
+    {set.decorations.map((d) => <i class={`${d.position} ${d.size}`} style={`--day:url(${d.day});--after-dark:url(${d.night})`}></i>)}
+  </div>
+))}
+<script>
+  import { startDecorations } from '../lib/decorations';
+  startDecorations();
+</script>

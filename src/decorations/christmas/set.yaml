@@ -1,0 +1,19 @@
+name: Christmas
+
+# The first and last day, as "month-day". This set runs past New Year.
+start: "12-01"
+end: "01-06"
+
+# This room has no fairy lights along the bookcase, because the garland has its own.
+room: garland
+
+# See src/decorations/_template.yaml for the list of positions.
+decorations:
+  - picture: garland.webp
+    position: bookcase-top
+  - picture: stockings.webp
+    position: under-mantel
+  - picture: mantel.webp
+    position: mantel-front
+  - picture: wreath.webp
+    position: window

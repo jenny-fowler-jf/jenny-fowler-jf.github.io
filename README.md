@@ -35,6 +35,16 @@ To link a book to the place where I read it, add `place: turunc` (the place's fi
 **Add a photo:** put it in the same folder as the page it belongs to, then run `npm run clean-photos` **before** committing.
 This removes hidden details, such as where the photo was taken. Then write `![What the photo shows](./photo.jpg)` in the page.
 
+**Seasonal decorations** come and go by themselves, using the visitor's date. Summer runs through August,
+autumn from 22 September to 30 November, and Christmas from 1 December to 6 January.
+
+- **Change the dates:** edit `start` and `end` in the set's `set.yaml`, such as `src/decorations/christmas/set.yaml`.
+- **Turn them all off, or keep one set on:** change `show` in `src/settings/decorations.yaml`.
+- **Preview one without changing anything:** add `?decorations=christmas` to the website's address. `?date=2026-10-15&time=20:00` shows any day and time.
+- **Remove one decoration:** delete its `picture` and `position` lines from `set.yaml` (and `size`, if it has one).
+- **Change the room itself:** `room: summer` opens the window and puts the fire out, and `room: garland` only takes the fairy lights off the bookcase. Without a `room` line, the everyday room shows.
+- **Add a set:** make a folder in `src/decorations`, copy `_template.yaml` into it as `set.yaml`, and add pictures with see-through backgrounds.
+
 **Add a book I've read:** copy `_template.md` in `src/content/reading` and rename it. It appears on the library card inside
 "Tea and a Good Book", with its own page. Anything you leave out is simply not shown.
 
@@ -72,6 +82,9 @@ The room was built in 3D with code and turned into pictures, so all the artwork 
 `artwork` folder. You don't need it to add books or run the site.
 
 This guide will grow as the site does.
+
+The decorations are 3D models too. In `artwork`, `node render.mjs deco.christmas-wreath deco.christmas-wreath-night` draws one by day
+and by night, and `node decorate.mjs` puts the finished pictures in `src/decorations`. `bash versions.sh` renders the garland and summer rooms, then `node publish.mjs` updates the pictures.
 
 The atlas map is drawn by `node atlas.mjs` in the `artwork` folder. Its outlines come from
 [Natural Earth](https://www.naturalearthdata.com), which is free for anyone to use.

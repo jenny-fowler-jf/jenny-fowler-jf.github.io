@@ -55,13 +55,13 @@ export function smooth(g) {
   g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); return g;
 }
 /** A plump cushion with soft creases. */
-export function cushion(w, h, d, seed, { tile = [.35, .35], sag = .012 } = {}) {
+export function cushion(w, h, d, seed, { tile = [.35, .35], sag = .012, waist = .07 } = {}) {
   const g = new THREE.SphereGeometry(1, 72, 48), p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const f = (q) => Math.sign(q) * Math.pow(Math.abs(q), .36);
     const m = Math.max(Math.abs(x), Math.abs(y), 1e-4), l = Math.hypot(x, y), X = x / m * l, Y = y / m * l;
     const edge = 1 - Math.pow(Math.max(Math.abs(X), Math.abs(Y)), 4);
-    const pinch = 1 - .07 * (1 - X * X) * Y * Y - .07 * (1 - Y * Y) * X * X;
+    const pinch = 1 - waist * (1 - X * X) * Y * Y - waist * (1 - Y * Y) * X * X;
     const crease = (fbm(X * .5 + .5, Y * .5 + .5, 5, 5, 4, seed) - .5) * sag * 2 + Math.sin(Math.atan2(Y, X) * 4 + seed) * sag * .4 * l;
     p.setXYZ(i, X * w / 2 * pinch, Y * h / 2 * pinch, f(z) * d / 2 * (.12 + .88 * Math.pow(Math.max(edge, 0), .5)) + Math.sign(z) * crease * Math.min(1, edge * 2));
     uv.setXY(i, X * w / 2 / tile[0], Y * h / 2 / tile[1]);
