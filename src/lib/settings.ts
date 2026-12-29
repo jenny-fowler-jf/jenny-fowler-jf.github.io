@@ -8,7 +8,7 @@ const pictures = import.meta.glob<string>('../content/objects/*.{svg,png,webp,jp
 
 export interface Shelf { id: string; name: string }
 export const getShelves = (): Shelf[] => parse(shelvesFile);
-export const getSite = (): { title: string } => parse(siteFile);
+export const getSite = (): { title: string; description: string; theme: string } => parse(siteFile);
 
 /** Published books, checked against the shelf list. */
 export async function getBooks() {

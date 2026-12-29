@@ -1,0 +1,15 @@
+---
+// Shown when an address doesn't exist, such as an old link to a renamed book.
+import Page from '../components/Page.astro';
+import Bookcase from '../components/Bookcase.astro';
+import OpenBook from '../components/OpenBook.astro';
+import Room from '@theme/Room.astro';
+import { getSite } from '../lib/settings';
+---
+<Page title={`Page not found | ${getSite().title}`}>
+  <Room><Bookcase /></Room>
+  <OpenBook book={{ data: { title: 'Page not found', colour: 'navy', font: 'classic' } }}>
+    <p>There's no page at this address. It may have been moved or renamed.</p>
+    <p><a href="/">See all the books</a></p>
+  </OpenBook>
+</Page>

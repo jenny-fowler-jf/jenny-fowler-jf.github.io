@@ -1,7 +1,7 @@
 ---
 import { arrange, spine, fillerClass, fillerStyle, type BookInfo } from '../lib/arrange';
 import { getBooks, getShelves, getSite } from '../lib/settings';
-import { SPINE_FONTS } from '../themes/cottage/fonts';
+import { SPINE_FONTS } from '@theme/fonts';
 
 const LAPTOP_WIDTH = 845; // shelf width in units before the page can measure itself
 const SETTINGS_WIDTH = 52;
@@ -131,17 +131,17 @@ const shelves = all.map((shelf, i) => {
 
   /* ---- unnamed books ---- */
   .shelf :global(.filler) {
-    background: url(../themes/cottage/pictures/spine-1.webp) center / 100% 100% color-mix(in oklab, var(--spine) 66%, #cdb99b);
+    background: url(@theme/pictures/spine-1.webp) center / 100% 100% color-mix(in oklab, var(--spine) 66%, #cdb99b);
     background-blend-mode: multiply; border-radius: 2px 2px 1px 1px; filter: var(--others);
     box-shadow: inset 0 1px 0 rgb(255 245 220 / .35), calc(2 * var(--u)) 0 calc(4 * var(--u)) rgb(35 16 4 / .55), 0 calc(1.5 * var(--u)) calc(2 * var(--u)) rgb(35 16 4 / .6);
   }
   .shelf :global(.filler)::before { content: ''; position: absolute; inset: 0; opacity: .75; }
-  .shelf :global(.bands-1) { background-image: url(../themes/cottage/pictures/spine-0.webp); }
+  .shelf :global(.bands-1) { background-image: url(@theme/pictures/spine-0.webp); }
   .shelf :global(.bands-1)::before { background: linear-gradient(transparent 6%, #cfa85f 6% 7%, transparent 7% 93%, #cfa85f 93% 94%, transparent 94%); }
-  .shelf :global(.bands-2) { background-image: url(../themes/cottage/pictures/spine-2.webp); }
+  .shelf :global(.bands-2) { background-image: url(@theme/pictures/spine-2.webp); }
   .shelf :global(.bands-2)::before { inset: 14% 12% auto; height: 20%; background: #efe4cb; opacity: .8; box-shadow: 0 0 0 1px rgb(120 90 40 / .4); }
-  .shelf :global(.bands-3) { background-image: url(../themes/cottage/pictures/spine-3.webp); }
-  .shelf :global(.flat) { background-image: url(../themes/cottage/pictures/spine-1-flat.webp); border-radius: 2px; box-shadow: inset 0 1px 0 rgb(255 245 220 / .3), 0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(35 16 4 / .6); }
+  .shelf :global(.bands-3) { background-image: url(@theme/pictures/spine-3.webp); }
+  .shelf :global(.flat) { background-image: url(@theme/pictures/spine-1-flat.webp); border-radius: 2px; box-shadow: inset 0 1px 0 rgb(255 245 220 / .3), 0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(35 16 4 / .6); }
   .shelf :global(.flat)::before { inset: 22% 16%; height: auto; background: linear-gradient(90deg, #cfa85f 3%, transparent 3% 5%, #cfa85f 5% 6%, transparent 6% 94%, #cfa85f 94% 95%, transparent 95% 97%, #cfa85f 97%); box-shadow: none; }
   .shelf :global(.lean) { transform: rotate(-6.5deg); transform-origin: 0 100%; }
 
@@ -149,7 +149,7 @@ const shelves = all.map((shelf, i) => {
   .book {
     position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; overflow: hidden; cursor: pointer;
     border-radius: 3px 3px 1px 1px; color: var(--spine-ink); text-decoration: none; filter: var(--books);
-    background: url(../themes/cottage/pictures/spine-1.webp) center / 100% 100% var(--spine); background-blend-mode: multiply;
+    background: url(@theme/pictures/spine-1.webp) center / 100% 100% var(--spine); background-blend-mode: multiply;
     box-shadow: inset 0 1px 0 rgb(255 245 220 / .4), calc(3 * var(--u)) 0 calc(6 * var(--u)) rgb(35 16 4 / .6), 0 calc(2 * var(--u)) calc(3 * var(--u)) rgb(35 16 4 / .6);
     transform-origin: 50% 100%;
   }
@@ -160,12 +160,12 @@ const shelves = all.map((shelf, i) => {
   }
   .book::before { content: ''; position: absolute; inset: calc(7 * var(--u)) 9%; opacity: .85; --gold: linear-gradient(90deg, #b68a3f, #f4dd9f 45%, #b98d42); }
   .plain::before { background: var(--gold) 0 0 / 100% 1px no-repeat, var(--gold) 0 100% / 100% 1px no-repeat; }
-  .bands { background-image: url(../themes/cottage/pictures/spine-3.webp); }
+  .bands { background-image: url(@theme/pictures/spine-3.webp); }
   .bands::before { inset: 7% 4%; background: var(--gold) 0 0 / 100% 2px no-repeat, var(--gold) 0 100% / 100% 2px no-repeat; }
-  .label span { padding: calc(9 * var(--u)) calc(4 * var(--u)); background: url(../themes/cottage/pictures/paper.webp); color: #35230f; text-shadow: none; max-height: calc(100% - 22 * var(--u)); box-shadow: 0 0 0 1px #b58f4c, inset 0 0 0 calc(2 * var(--u)) #f6edd8, inset 0 0 0 calc(2 * var(--u) + 1px) #c5a368, 0 1px 3px rgb(30 12 0 / .5); }
+  .label span { padding: calc(9 * var(--u)) calc(4 * var(--u)); background: url(@theme/pictures/paper.webp); color: #35230f; text-shadow: none; max-height: calc(100% - 22 * var(--u)); box-shadow: 0 0 0 1px #b58f4c, inset 0 0 0 calc(2 * var(--u)) #f6edd8, inset 0 0 0 calc(2 * var(--u) + 1px) #c5a368, 0 1px 3px rgb(30 12 0 / .5); }
   .label::before { display: none; }
   .diamonds::before { border: 1.5px solid #d9b96f; outline: 1px solid #d9b96f; outline-offset: calc(-4 * var(--u)); }
-  .waves { background-image: url(../themes/cottage/pictures/spine-2.webp); }
+  .waves { background-image: url(@theme/pictures/spine-2.webp); }
   .waves::before { inset: calc(8 * var(--u)) 12%; background: radial-gradient(circle at 50% 0, transparent 32%, currentColor 34% 46%, transparent 48%) 0 0 / calc(10 * var(--u)) calc(9 * var(--u)) repeat-x, radial-gradient(circle at 50% 0, transparent 32%, currentColor 34% 46%, transparent 48%) 0 100% / calc(10 * var(--u)) calc(9 * var(--u)) repeat-x; }
   .book:hover, .book:focus-visible { translate: 0 calc(-7 * var(--u)); scale: 1.07; box-shadow: inset 0 1px 0 rgb(255 245 220 / .4), 0 calc(14 * var(--u)) calc(18 * var(--u)) rgb(30 12 0 / .6); }
   .shelf :global(.out) .book { visibility: hidden; } /* it is in your hands */

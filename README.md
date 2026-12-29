@@ -23,10 +23,13 @@ To preview another time or season, add it to the address:
 | A place I've been | Its file in `src/content/places` |
 | An object in the room | Its file in `src/content/objects` (its picture sits beside it) |
 | Shelf order, and names (read out by screen readers) | `src/settings/shelves.yaml` |
-| The name in the browser tab | `src/settings/site.yaml` |
+| The name in the browser tab, the description in search results, and the theme | `src/settings/site.yaml` |
 
 **Add a book to the shelf:** copy `_template.md` in `src/content/books`, rename it, and edit the settings at the top.
 The file name becomes the book's link, so leave it alone if you only want to change the title.
+
+**Add a shelf:** add two lines to `src/settings/shelves.yaml`, such as `- id: recipes` and `  name: Recipes`. Then set
+`shelf: recipes` in at least one book. The order in that file is the order on the bookcase, from top to bottom.
 
 **Add a place:** copy `_template.md` in `src/content/places` and rename it. It gets a pin on the map, a page with a
 passport stamp, and a line in the index. Search for the town's latitude and longitude, and never use a home or hotel address.
@@ -76,12 +79,34 @@ file on GitHub.
 `_template.md` in `src/content/objects` and put its picture beside it. Pictures with a clear background work best.
 Objects show on laptops and larger screens.
 
+## Publish a change
+
+1. Look at it first with `npm run dev`.
+2. `git switch -c a-short-name` makes a branch, so the live site stays as it is.
+3. `git add .`, then `git commit -m "Say what changed"`.
+4. `git push -u origin a-short-name`, then open the link it shows and create a pull request.
+5. Merge the pull request. The website updates in a minute or two. The **Actions** tab on GitHub shows how it's going.
+6. `git switch main`, then `git pull`, brings the new version back to the laptop.
+
+For a small change, such as a new reading entry, it's fine to skip the branch: stay on `main`, commit, and run `git push`.
+
+If the Actions tab shows a red cross, the live site stays as it was. Click it to read the message, which says which file to fix.
+
+## Make a new theme
+
+A theme is a folder in `src/themes` that decides how everything looks. The words live elsewhere, so changing theme never touches them.
+
+1. Copy `src/themes/cottage` and give the copy a new name, such as `seaside`.
+2. Set `theme: seaside` in `src/settings/site.yaml`. To go back, change it to `cottage`.
+3. Change the colours at the top of `theme.css`, the lettering in `fonts.ts`, and the pictures in `pictures`.
+
+New room pictures need the same names and shapes as the old ones, because the books are placed on top of them. This part
+needs some code, so it's a good one to do with help.
+
 ## The room pictures
 
 The room was built in 3D with code and turned into pictures, so all the artwork is original. The scene is in the
 `artwork` folder. You don't need it to add books or run the site.
-
-This guide will grow as the site does.
 
 The decorations are 3D models too. In `artwork`, `node render.mjs deco.christmas-wreath deco.christmas-wreath-night` draws one by day
 and by night, and `node decorate.mjs` puts the finished pictures in `src/decorations`. `bash versions.sh` renders the garland and summer rooms, then `node publish.mjs` updates the pictures.

@@ -78,6 +78,13 @@ Short notes from building this website.
 - **Merging** the pull request adds the branch to `main`, and that publishes the website.
 - After merging, `git pull` brings the new `main` down to my laptop.
 
+## Final checks
+
+- **Accessibility** means everyone can use the site, including people who use a keyboard, a screen reader or larger text.
+- **Contrast** compares the lightness of words and their background. Normal-sized text needs at least 4.5 to 1.
+- A **404** is the web's number for "page not found". `src/pages/404.astro` is what my site shows.
+- An **alias** is a nickname for a folder. `@theme` means whichever theme `site.yaml` chooses.
+
 ## The sun
 
 - **Azimuth** is the sun's compass direction. **Elevation** is its height above the horizon.

@@ -2,7 +2,7 @@
 // Seasonal decorations: every set is here but hidden, and lib/decorations.ts shows the right one.
 // Hidden sets don't download their pictures. Where each position is belongs to the theme (decorations.css).
 import { getDecorations } from '../lib/decoration-sets';
-import '../themes/cottage/decorations.css';
+import '@theme/decorations.css';
 const { show, sets } = getDecorations();
 ---
 {sets.map((set) => (

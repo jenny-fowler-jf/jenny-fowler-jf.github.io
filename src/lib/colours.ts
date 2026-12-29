@@ -1,5 +1,5 @@
 // Book colour names, in rainbow order. "By colour" sorting follows this list.
-// The actual shades belong to the theme (see themes/cottage/theme.css).
+// The actual shades belong to the theme (see theme.css in its folder).
 export const BOOK_COLOURS = [
   'berry', 'red', 'terracotta', 'mustard', 'cream', 'sage', 'forest',
   'teal', 'sky', 'navy', 'lavender', 'plum',

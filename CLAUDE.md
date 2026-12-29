@@ -24,7 +24,8 @@ https://jenny-fowler-jf.github.io (repository `jenny-fowler-jf.github.io`).
 - `src/decorations/<set>/set.yaml`: seasonal sets with dates, pictures and positions. `src/settings/decorations.yaml` forces one on or turns all off. `src/lib/decoration-sets.ts` reads and checks them at build time, `src/lib/decorations.ts` picks one in the browser, and `src/themes/cottage/decorations.css` says where each position is. Models: `artwork/src/decorations.js`.
 - `scripts/clean-photos.mjs` (`npm run clean-photos`): removes hidden details from photos in `src/content`. Run it before any photo is committed.
 - `_template.md` in each content folder is a commented starting point. Files starting with `_` are ignored.
-- `src/settings/`: shelf names and order, site title.
+- `src/settings/`: shelf names and order, site title and description, and which theme to use. `@theme/` in imports and CSS means the chosen folder in `src/themes` (set up in `astro.config.mjs`), so never write `themes/cottage` in a component.
+- `src/pages/404.astro`: shown for addresses that don't exist.
 - `src/themes/cottage/`: colours, fonts, room layout and `pictures/`. Content only uses colour *names*; the theme defines them.
 - `artwork/`: the 3D scene behind the pictures. Not needed to build the site. `src/layouts.js` holds the room's sizes and is shared with the website, so books line up with the shelves. `node render.mjs laptop.day` renders (slow), `node paint.mjs` makes the lake and flames, `node publish.mjs` creates the final pictures. To redo a small area, render `job@left,top,width,height` and run `node patch.mjs`.
 - `src/pages/settings.astro`, `src/components/SettingsBook.astro` and `src/lib/preferences.ts`: the settings book. It opens exactly like every other book, at `/settings/`. Add future settings there.
