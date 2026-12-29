@@ -8,7 +8,7 @@ const pictures = import.meta.glob<string>('../decorations/*/*.{webp,png,jpg,svg}
 
 export const SIZES = ['small', 'medium'];
 /** Seasonal versions of the room, from the names of the theme's pictures (such as room-wide-day-summer.webp). */
-export const ROOMS = Object.keys(import.meta.glob('../themes/cottage/pictures/room-wide-day-*.webp')).map((path) => path.match(/room-wide-day-(.+)\.webp$/)![1]);
+export const ROOMS = Object.keys(import.meta.glob('@theme/pictures/room-wide-day-*.webp')).map((path) => path.match(/room-wide-day-(.+)\.webp$/)![1]);
 
 export interface DecorationSet { id: string; name: string; start: string; end: string; room?: string; decorations: { position: string; size: string; day: string; night: string }[] }
 export function getDecorations(): { show: string; sets: DecorationSet[] } {

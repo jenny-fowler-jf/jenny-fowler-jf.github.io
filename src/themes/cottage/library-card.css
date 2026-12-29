@@ -1,5 +1,5 @@
 /* The library card and its ink stamps, inside "Tea and a Good Book". */
-.library-card { margin: 0 -14px 22px; padding: 14px 16px 16px; border-radius: 7px; background: linear-gradient(rgb(240 214 160 / .55), rgb(232 202 145 / .6)), url(./pictures/paper.webp); box-shadow: 0 1px 0 #fff6de inset, 0 3px 10px rgb(60 35 10 / .38), 0 1px 2px rgb(60 35 10 / .4); }
+.library-card { container-type: inline-size; margin: 0 -14px 22px; padding: 14px 16px 16px; border-radius: 7px; background: linear-gradient(rgb(240 214 160 / .55), rgb(232 202 145 / .6)), url(./pictures/paper.webp); box-shadow: 0 1px 0 #fff6de inset, 0 3px 10px rgb(60 35 10 / .38), 0 1px 2px rgb(60 35 10 / .4); }
 .library-card table { width: 100%; border-collapse: collapse; line-height: 1.25; }
 .library-card caption { margin-bottom: 8px; padding-bottom: 7px; border-bottom: 3px double #9b3b32; color: #7d2a23; font: 400 1.12rem/1 'Special Elite', 'Courier New', monospace; letter-spacing: .06em; text-align: left; text-transform: uppercase; }
 .library-card caption span:last-child { float: right; }
@@ -16,9 +16,9 @@
 .stamp.favourite { color: #a02a2c; }
 header .stamp { margin: 14px 0 12px; font-size: 1.15rem; padding: 8px 12px 4px; }
 
-/* Phones: each entry becomes two short lines. */
-@media (max-width: 760px) {
-  .library-card { margin-inline: -10px; padding-inline: 12px; }
+@media (max-width: 760px) { .library-card { margin-inline: -10px; padding-inline: 12px; } }
+/* When the card is too narrow for a table (phones, tablets or enlarged text), each entry becomes two short lines. */
+@container (max-width: 25rem) {
   .library-card thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .library-card :is(table, tbody, caption) { display: block; }
   .library-card tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; align-items: center; min-height: 66px; padding: 5px 0; border-bottom: 1px solid rgb(62 98 122 / .42); }

@@ -1,2 +1,8 @@
-# The name carved along the top of the bookcase, and in the browser tab.
+# The name in the browser tab. Screen readers also read it out as the name of the bookcase.
 title: Jenny's Bookcase
+
+# One sentence about the website, for search results.
+description: A bookcase where each book tells you something about me.
+
+# The look of the room: the name of a folder in src/themes.
+theme: cottage

@@ -1,9 +1,9 @@
 ---
 // An open book. On a book's own page it is filled in here. On the bookcase it starts empty,
 // and lib/open-book.ts fetches the book's page and fills it when someone picks the book up.
-import { SPINE_FONTS } from '../themes/cottage/fonts';
-import '../themes/cottage/library-card.css';
-import '../themes/cottage/atlas.css';
+import { SPINE_FONTS } from '@theme/fonts';
+import '@theme/library-card.css';
+import '@theme/atlas.css';
 import Stamp from './Stamp.astro';
 
 interface Props {
@@ -70,12 +70,12 @@ const date = day && [datePrefix, day].filter(Boolean).join(' ');
   .spread { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(1080px, 94vw); height: min(680px, 100svh - 40px); filter: drop-shadow(0 24px 40px rgb(20 8 0 / .55)); }
 
   /* Each half is the cover, with a page on top. */
-  .half, dialog :global(.half) { position: relative; min-width: 0; min-height: 0; padding: 11px 0; background: url(../themes/cottage/pictures/leather.webp) 0 0 / 300px var(--spine); background-blend-mode: multiply; }
+  .half, dialog :global(.half) { position: relative; min-width: 0; min-height: 0; padding: 11px 0; background: url(@theme/pictures/leather.webp) 0 0 / 300px var(--spine); background-blend-mode: multiply; }
   .left { padding-left: 13px; border-radius: 9px 0 0 9px; }
   .right { display: grid; grid-template-rows: minmax(0, 1fr) auto; padding-right: 13px; border-radius: 0 9px 9px 0; }
-  .page { min-height: 0; background: url(../themes/cottage/pictures/paper.webp); }
-  .left .page { display: grid; align-content: center; justify-items: center; height: 100%; padding: 32px 44px; text-align: center; border-radius: 4px 0 0 4px; background: linear-gradient(90deg, transparent 74%, rgb(90 60 30 / .1) 91%, rgb(70 40 15 / .38)), url(../themes/cottage/pictures/paper.webp); box-shadow: -2px 1px 0 #e9dcc0, -4px 2px 0 #d5c4a2; }
-  .right .page { padding: 40px 44px 24px 52px; overflow-y: auto; overscroll-behavior: contain; border-radius: 0 4px 0 0; background: linear-gradient(270deg, transparent 78%, rgb(90 60 30 / .08) 93%, rgb(70 40 15 / .3)), url(../themes/cottage/pictures/paper.webp); box-shadow: 2px 1px 0 #e9dcc0, 4px 2px 0 #d5c4a2; }
+  .page { min-height: 0; background: url(@theme/pictures/paper.webp); }
+  .left .page { display: grid; align-content: center; justify-items: center; height: 100%; padding: 32px 44px; text-align: center; border-radius: 4px 0 0 4px; background: linear-gradient(90deg, transparent 74%, rgb(90 60 30 / .1) 91%, rgb(70 40 15 / .38)), url(@theme/pictures/paper.webp); box-shadow: -2px 1px 0 #e9dcc0, -4px 2px 0 #d5c4a2; }
+  .right .page { padding: 40px 44px 24px 52px; overflow-y: auto; overscroll-behavior: contain; border-radius: 0 4px 0 0; background: linear-gradient(270deg, transparent 78%, rgb(90 60 30 / .08) 93%, rgb(70 40 15 / .3)), url(@theme/pictures/paper.webp); box-shadow: 2px 1px 0 #e9dcc0, 4px 2px 0 #d5c4a2; }
 
   h2:focus-visible { outline: none; box-shadow: none; }
   h2 { margin: 0; font: var(--weight) calc(2.7rem * var(--scale))/1.15 var(--font); text-wrap: balance; overflow-wrap: anywhere; }
@@ -98,7 +98,7 @@ const date = day && [datePrefix, day].filter(Boolean).join(' ');
   .words :global(label b) { display: block; font-weight: 600; }
   .words :global(small) { font-size: 1rem; color: #5f4a35; }
 
-  nav { display: flex; min-height: 48px; background: linear-gradient(270deg, transparent 78%, rgb(90 60 30 / .08) 93%, rgb(70 40 15 / .3)), url(../themes/cottage/pictures/paper.webp); border-top: 1px solid rgb(120 90 50 / .35); border-radius: 0 0 4px 0; box-shadow: 2px 1px 0 #e9dcc0, 4px 2px 0 #d5c4a2; }
+  nav { display: flex; min-height: 48px; background: linear-gradient(270deg, transparent 78%, rgb(90 60 30 / .08) 93%, rgb(70 40 15 / .3)), url(@theme/pictures/paper.webp); border-top: 1px solid rgb(120 90 50 / .35); border-radius: 0 0 4px 0; box-shadow: 2px 1px 0 #e9dcc0, 4px 2px 0 #d5c4a2; }
   nav a { flex: 1; display: grid; place-items: center; padding: 4px 8px; color: #4b301d; font: 600 1.05rem/1.15 var(--font-plain); text-align: center; text-underline-offset: 4px; }
   nav a:hover { text-decoration-thickness: 2px; }
   nav a:focus-visible { outline-offset: -5px; box-shadow: none; }
@@ -107,7 +107,7 @@ const date = day && [datePrefix, day].filter(Boolean).join(' ');
     .spread { grid-template-columns: 1fr; width: calc(100vw - 20px); height: calc(100svh - 24px); }
     .left { display: none; }
     .right { padding: 9px; border-radius: 9px; }
-    .right .page, nav { background: url(../themes/cottage/pictures/paper.webp); box-shadow: none; }
+    .right .page, nav { background: url(@theme/pictures/paper.webp); box-shadow: none; }
     .right .page { padding: 26px 24px; border-radius: 4px 4px 0 0; }
     nav { border-radius: 0 0 4px 4px; }
     .small-title { display: block; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid #b68a3f; }
@@ -125,7 +125,7 @@ const date = day && [datePrefix, day].filter(Boolean).join(' ');
   dialog :global(.stage > .half) { position: absolute; }
   dialog :global(.front) {
     display: grid; place-items: center; padding: 3rem 2.6rem 3rem 4rem; text-align: center; color: var(--spine-ink); border-radius: 3px 9px 9px 3px;
-    background: linear-gradient(90deg, rgb(0 0 0 / .32), rgb(255 255 255 / .12) 3%, rgb(0 0 0 / .22) 6%, transparent 9%), radial-gradient(120% 90% at 40% 30%, transparent 40%, rgb(30 10 0 / .3)), url(../themes/cottage/pictures/leather.webp) 0 0 / 300px, var(--spine); background-blend-mode: normal, normal, multiply, normal;
+    background: linear-gradient(90deg, rgb(0 0 0 / .32), rgb(255 255 255 / .12) 3%, rgb(0 0 0 / .22) 6%, transparent 9%), radial-gradient(120% 90% at 40% 30%, transparent 40%, rgb(30 10 0 / .3)), url(@theme/pictures/leather.webp) 0 0 / 300px, var(--spine); background-blend-mode: normal, normal, multiply, normal;
     font: var(--weight) calc(3.4rem * var(--scale))/1.15 var(--font); text-wrap: balance; box-shadow: 0 18px 40px rgb(20 8 0 / .45);
   }
   dialog :global(.front::before) { content: ''; position: absolute; inset: 5% 5% 5% 11%; border: 2px solid #d9b96f; outline: 1px solid #d9b96f; outline-offset: -8px; opacity: .85; }

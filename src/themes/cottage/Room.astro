@@ -34,7 +34,7 @@ const css = `.room{${rules('laptop')}}${photos('laptop')}
     <div class="fire"><i></i><i></i><i></i></div>
     <Decorations />
     {['above-fireplace', 'mantel', 'mantel-hook', 'hearth'].map((position) => (
-      <div class={`spot ${position}`}>{objects.filter((o) => o.position === position).map((o) => <img src={o.src} alt="" class={o.size} />)}</div>
+      <div class={`spot ${position}`}>{objects.filter((o) => o.position === position).map((o) => <img src={o.src} alt="" loading="lazy" class={o.size} />)}</div>
     ))}
   </div>
   <main><slot /></main>
