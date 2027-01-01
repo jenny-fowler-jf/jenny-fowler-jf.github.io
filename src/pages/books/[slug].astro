@@ -5,6 +5,8 @@ import Page from '../../components/Page.astro';
 import Bookcase from '../../components/Bookcase.astro';
 import Atlas from '../../components/Atlas.astro';
 import LibraryCard from '../../components/LibraryCard.astro';
+import RecipeList from '../../components/RecipeList.astro';
+import RecipeSearch from '../../components/RecipeSearch.astro';
 import OpenBook from '../../components/OpenBook.astro';
 import Room from '@theme/Room.astro';
 import { INDEX, getBooks, getSite } from '../../lib/settings';
@@ -14,7 +16,7 @@ export async function getStaticPaths() {
 }
 const { book } = Astro.props;
 const { Content } = await render(book);
-const atlas = book.data.contains === 'atlas';
+const atlas = book.data.contains === 'atlas', recipes = book.data.contains === 'recipes';
 ---
 <Page title={`${book.data.title} | ${getSite().title}`}>
   <Room><Bookcase /></Room>
@@ -22,6 +24,9 @@ const atlas = book.data.contains === 'atlas';
     {atlas && <Atlas slot="left" book={book} side="left" />}
     {atlas && <Atlas book={book} side="right" />}
     {!atlas && <Content />}
+    {recipes && <RecipeSearch slot="title-page" />}
+    {recipes && <RecipeSearch slot="small-title" />}
+    {recipes && <RecipeList bookId={book.id} />}
     {book.data.contains === 'library-card' && <LibraryCard bookId={book.id} />}
   </OpenBook>
 </Page>

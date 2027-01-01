@@ -21,6 +21,7 @@ To preview another time or season, add it to the address:
 | A book | Its file in `src/content/books` |
 | A book I've read, or want to | Its file in `src/content/reading` |
 | A place I've been | Its file in `src/content/places` |
+| A favourite recipe | Its file in `src/content/recipes` |
 | An object in the room | Its file in `src/content/objects` (its picture sits beside it) |
 | Shelf order, and names (read out by screen readers) | `src/settings/shelves.yaml` |
 | The name in the browser tab, the description in search results, and the theme | `src/settings/site.yaml` |
@@ -28,12 +29,22 @@ To preview another time or season, add it to the address:
 **Add a book to the shelf:** copy `_template.md` in `src/content/books`, rename it, and edit the settings at the top.
 The file name becomes the book's link, so leave it alone if you only want to change the title.
 
-**Add a shelf:** add two lines to `src/settings/shelves.yaml`, such as `- id: recipes` and `  name: Recipes`. Then set
-`shelf: recipes` in at least one book. The order in that file is the order on the bookcase, from top to bottom.
+**Add a shelf:** add two lines to `src/settings/shelves.yaml`, such as `- id: travel` and `  name: Travel`. Then set
+`shelf: travel` in at least one book. The order in that file is the order on the bookcase, from top to bottom.
 
 **Add a place:** copy `_template.md` in `src/content/places` and rename it. It gets a pin on the map, a page with a
 passport stamp, and a line in the index. Search for the town's latitude and longitude, and never use a home or hotel address.
 To link a book to the place where I read it, add `place: turunc` (the place's file name, without `.md`) to the book's file.
+
+**Add a recipe:** copy `_template.md` in `src/content/recipes` and rename it. It appears in the recipe book, with its own page.
+Only `title` is needed. Anything you leave empty is simply not shown.
+
+- `course` is `Breakfast`, `Starter`, `Main`, `Side`, `Dessert`, `Snack`, `Drink` or `Sauce`, and `taste` is `Savoury` or `Sweet`. To add another choice, edit the lists at the end of `src/lib/colours.ts`.
+- `cuisine` can be anything. A new one makes its own tag.
+- For more than one tag, put commas between them: `course: Starter, Side`.
+- Put each ingredient on its own line, after two spaces and a dash. Visitors can search for them.
+- If some text has a colon in it, put quotation marks around it: `"Sauce: 2 tbsp soy"`.
+- For a recipe from a book or website, write the method in your own words, and say where it came from with `from` and `link`.
 
 **Add a photo:** put it in the same folder as the page it belongs to, then run `npm run clean-photos` **before** committing.
 This removes hidden details, such as where the photo was taken. Then write `![What the photo shows](./photo.jpg)` in the page.

@@ -1,0 +1,19 @@
+---
+// The list of recipes inside a book with "contains: recipes". lib/recipes.ts hides the ones that don't match a search.
+import { getRecipes } from '../lib/settings';
+
+interface Props { bookId: string }
+const { bookId } = Astro.props;
+const recipes = await getRecipes();
+---
+<ul class="recipes" role="list">
+  {recipes.map(({ id, data: r }) => (
+    <li data-words={[r.title, ...(r.ingredients ?? []), ...(r.course ?? []), ...(r.taste ?? []), ...(r.cuisine ?? [])].join(' ')}
+      data-course={r.course?.join('|')} data-taste={r.taste?.join('|')} data-cuisine={r.cuisine?.join('|')}>
+      <a href={`/books/${bookId}/${id}/`}>{r.title}</a>
+      <span>{[...(r.course ?? []), ...(r.cuisine ?? []), r.time].filter(Boolean).join(' · ')}</span>
+    </li>
+  ))}
+</ul>
+{recipes.length === 0 && <p>No recipes yet.</p>}
+<p class="no-recipes" hidden>No recipes match. Try another ingredient, or fewer tags.</p>

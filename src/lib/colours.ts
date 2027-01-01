@@ -11,3 +11,7 @@ export const OBJECT_POSITIONS = ['above-fireplace', 'mantel', 'mantel-hook', 'he
 
 /** Library card statuses, in the order they appear on the card. */
 export const READING_STATUSES = ['Reading now', 'Up next', 'Favourite', 'Finished'] as const;
+
+/** Recipe tags, in the order they appear in the recipe book. Cuisines aren't listed: any word makes a tag. */
+export const COURSES = ['Breakfast', 'Starter', 'Main', 'Side', 'Dessert', 'Snack', 'Drink', 'Sauce'] as const;
+export const TASTES = ['Savoury', 'Sweet'] as const;

@@ -33,7 +33,7 @@ export async function getPlaces() {
 export const INDEX = 'index-of-places';
 
 /** The address of the book that contains something special, if it's on the shelf. */
-export const bookWith = async (contains: 'atlas' | 'library-card') => { const book = (await getBooks()).find((b) => b.data.contains === contains); return book && `/books/${book.id}/`; };
+export const bookWith = async (contains: 'atlas' | 'library-card' | 'recipes') => { const book = (await getBooks()).find((b) => b.data.contains === contains); return book && `/books/${book.id}/`; };
 
 /** The library card: by status, then newest finished first, then A to Z. */
 export async function getReading() {
@@ -50,6 +50,9 @@ export async function getReading() {
     (b.data.finished?.getTime() ?? 0) - (a.data.finished?.getTime() ?? 0) ||
     a.data.title.localeCompare(b.data.title, 'en-GB'));
 }
+
+/** The recipe book, A to Z. */
+export const getRecipes = async () => (await getCollection('recipes')).sort((a, b) => a.data.title.localeCompare(b.data.title, 'en-GB', { numeric: true }));
 
 /** Objects around the room, each matched to the picture beside it. */
 export async function getObjects() {

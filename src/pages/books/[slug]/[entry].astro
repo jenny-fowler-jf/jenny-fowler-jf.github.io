@@ -1,25 +1,27 @@
 ---
-// Pages inside a shelf book: one for each book on the library card, one for each place in the atlas, and the atlas's index.
+// Pages inside a shelf book: one for each book on the library card, one for each recipe, one for each place in the atlas, and the atlas's index.
 import { render } from 'astro:content';
 import Page from '../../../components/Page.astro';
 import Bookcase from '../../../components/Bookcase.astro';
 import OpenBook from '../../../components/OpenBook.astro';
 import PassportStamp from '../../../components/PassportStamp.astro';
+import RecipeFacts from '../../../components/RecipeFacts.astro';
 import Room from '@theme/Room.astro';
-import { INDEX, bookWith, getBooks, getPlaces, getReading, getSite } from '../../../lib/settings';
+import { INDEX, bookWith, getBooks, getPlaces, getReading, getRecipes, getSite } from '../../../lib/settings';
 
 export async function getStaticPaths() {
-  const books = await getBooks(), reading = await getReading(), places = await getPlaces();
+  const books = await getBooks(), reading = await getReading(), places = await getPlaces(), recipes = await getRecipes();
   return books.flatMap((book) => {
     const page = (entry: string, props: object) => ({ params: { slug: book.id, entry }, props: { book, ...props } });
     if (book.data.contains === 'library-card') return reading.map((entry) => page(entry.id, { entry }));
+    if (book.data.contains === 'recipes') return recipes.map((recipe) => page(recipe.id, { recipe }));
     if (book.data.contains === 'atlas') return [page(INDEX, {}), ...places.map((place) => page(place.id, { place }))];
     return [];
   });
 }
-const { book, entry, place } = Astro.props;
-const home = `/books/${book.id}/`, title = entry?.data.title ?? place?.data.name ?? 'Index of places';
-const Content = entry || place ? (await render(entry ?? place)).Content : undefined;
+const { book, entry, place, recipe } = Astro.props;
+const home = `/books/${book.id}/`, title = entry?.data.title ?? recipe?.data.title ?? place?.data.name ?? 'Index of places';
+const Content = entry || place || recipe ? (await render(entry ?? place ?? recipe)).Content : undefined;
 const places = await getPlaces(), countries = [...new Set(places.map((p) => p.data.country))];
 const atlas = await bookWith('atlas'), card = await bookWith('library-card');
 const readHere = place && card ? (await getReading()).filter((r) => r.data.place === place.id) : [];
@@ -41,7 +43,15 @@ const readHere = place && card ? (await getReading()).filter((r) => r.data.place
       {readHere.length > 0 && <><h3>What I read here</h3><ul>{readHere.map((r) => <li><a href={`${card}${r.id}/`}>{r.data.title}</a></li>)}</ul></>}
     </OpenBook>
   )}
-  {!entry && !place && (
+  {recipe && (
+    <OpenBook book={book} pageTitle={title} note={[...(recipe.data.course ?? []), ...(recipe.data.taste ?? []), ...(recipe.data.cuisine ?? [])].join(' · ')} back={{ href: home, name: 'Back to the recipes' }}>
+      <RecipeFacts slot="title-page" {...recipe.data} />
+      <RecipeFacts slot="small-title" {...recipe.data} />
+      {recipe.data.ingredients?.length && <><h3>Ingredients</h3><ul>{recipe.data.ingredients.map((ingredient) => <li>{ingredient}</li>)}</ul></>}
+      {recipe.body?.trim() && <><h3>Method</h3><Content /></>}
+    </OpenBook>
+  )}
+  {!entry && !place && !recipe && (
     <OpenBook book={book} pageTitle={title} back={{ href: home, name: 'Back to the map' }}>
       {countries.map((country) => (
         <><h3>{country}</h3><ul class="places" role="list">{places.filter((p) => p.data.country === country).map((p) => <li><a href={`${home}${p.id}/`}>{p.data.name}</a>{p.data.visited && <span>{p.data.visited}</span>}</li>)}</ul></>
