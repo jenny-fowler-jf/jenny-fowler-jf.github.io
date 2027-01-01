@@ -1,0 +1,14 @@
+---
+// The short details on a recipe's title page. Anything left out of the recipe's file isn't shown.
+import type { CollectionEntry } from 'astro:content';
+type Props = Pick<CollectionEntry<'recipes'>['data'], 'time' | 'serves' | 'from' | 'link'>;
+const { time, serves, from, link } = Astro.props;
+const source = from ?? (link && new URL(link).hostname.replace(/^www\./, ''));
+---
+{(time || serves || source) && (
+  <dl class="recipe-facts">
+    {time && <div><dt>Time</dt><dd>{time}</dd></div>}
+    {serves && <div><dt>Serves</dt><dd>{serves}</dd></div>}
+    {source && <div><dt>From</dt><dd>{link ? <a href={link}>{source}</a> : source}</dd></div>}
+  </dl>
+)}

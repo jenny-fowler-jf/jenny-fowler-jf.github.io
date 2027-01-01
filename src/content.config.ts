@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { BOOK_COLOURS, BOOK_DESIGNS, BOOK_FONTS, OBJECT_POSITIONS, READING_STATUSES } from './lib/colours';
+import { BOOK_COLOURS, BOOK_DESIGNS, BOOK_FONTS, COURSES, OBJECT_POSITIONS, READING_STATUSES, TASTES } from './lib/colours';
 
 const choice = <const T extends readonly [string, ...string[]]>(setting: string, options: T) =>
   z.enum(options, { error: `"${setting}" must be one of: ${options.join(', ')}.` });
@@ -19,7 +19,7 @@ const books = defineCollection({
     titleSize: choice('titleSize', ['small', 'medium', 'large']).default('medium'),
     status: z.string().optional(),
     date: z.coerce.date({ error: '"date" must look like 2026-12-25.' }).optional(),
-    contains: choice('contains', ['library-card', 'atlas']).optional(), // something special inside the book
+    contains: choice('contains', ['library-card', 'atlas', 'recipes']).optional(), // something special inside the book
     draft: z.boolean({ error: '"draft" must be true or false.' }).default(false),
   }),
 });
@@ -61,4 +61,28 @@ const places = defineCollection({
   }),
 });
 
-export const collections = { books, objects, reading, places };
+// Favourite recipes. They live in the recipe book, never on the shelves. Only the title is needed, and an empty setting counts as left out.
+const optional = <T extends z.ZodType>(type: T) => z.preprocess((value) => value ?? undefined, type.optional());
+const words = (setting: string) => z.union([z.string(), z.number()], { error: `"${setting}" should be a few words. If it has a colon (:) in it, put quotation marks around it.` }).transform(String);
+/** One tag, or several with commas between them. Square brackets and capital letters don't matter. */
+const tags = <T extends z.ZodType<string, string>>(type: T, setting: string) => optional(z.preprocess(
+  (value) => (Array.isArray(value) ? value : typeof value === 'string' ? value.split(',').filter((tag) => tag.trim()) : [value]).map((tag) => typeof tag === 'string' ? tag.trim().charAt(0).toUpperCase() + tag.trim().slice(1) : tag),
+  z.array(type, { error: `"${setting}" should be one word, or several like One, Two.` })));
+const recipes = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/recipes' }),
+  schema: z.strictObject({
+    title: z.string({ error: 'Every recipe needs a "title".' }).min(1, 'The "title" is empty.'),
+    course: tags(choice('course', COURSES), 'course'),
+    taste: tags(choice('taste', TASTES), 'taste'),
+    cuisine: tags(z.string({ error: '"cuisine" should be a word, such as Turkish.' }).min(1, 'The "cuisine" is empty.'), 'cuisine'),
+    time: optional(words('time')),
+    serves: optional(words('serves')),
+    from: optional(words('from')),
+    link: optional(z.url({ protocol: /^https?$/, error: '"link" must be a whole web address, starting with https://' })),
+    ingredients: optional(z.array(
+      z.union([z.string(), z.number()], { error: 'An ingredient couldn\'t be read. If it has a colon (:) in it, put quotation marks around it.' }).transform(String),
+      { error: '"ingredients" needs one ingredient on each line, after two spaces and a dash.' })),
+  }),
+});
+
+export const collections = { books, objects, reading, places, recipes };

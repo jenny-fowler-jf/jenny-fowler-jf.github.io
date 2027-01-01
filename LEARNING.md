@@ -65,6 +65,13 @@ Short notes from building this website.
 - A flat map has to stretch a round world. The rule for doing that is called a **projection**.
 - Photos can hide details inside the file, such as where they were taken. `npm run clean-photos` removes them.
 
+## The recipe book
+
+- A **list** in the settings has one item on each line, after two spaces and a dash. Each ingredient is one item.
+- A **tag** is a short label, such as Sweet or Main, that groups recipes. Cuisine tags make themselves from my files.
+- Two tags of the same kind show more recipes (Main *or* Side). Tags of different kinds show fewer (Main *and* Turkish).
+- The search runs in the visitor's browser, on words already in the page. It needs no database, and nobody sees what was typed.
+
 ## Seasonal decorations
 
 - **YAML** (`.yaml`) files hold settings as simple `name: value` lines. Spaces at the start of a line matter.

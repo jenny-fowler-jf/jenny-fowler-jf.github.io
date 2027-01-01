@@ -1,6 +1,7 @@
 // Picks books up and puts them back. The web address decides which book is open:
 // "/" is the bookcase, "/books/swimming/" is an open book and "/settings/" is the settings book, so links and the back button just work.
 import { showSettings, watchSettings } from './preferences';
+import { clearSearch, emptyBox, showRecipes, watchRecipes } from './recipes';
 
 const dialog = () => document.querySelector<HTMLDialogElement>('#open-book')!;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -71,6 +72,7 @@ async function turn(id: string) {
   current = id;
   document.title = title;
   showPins();
+  showRecipes(dialog()); // the search is still there after reading a recipe
   if (!calm.matches) {
     // The turning sheet has a page on each side. The old page it hasn't reached yet stays put underneath.
     const front = forward ? oldRight : copyOf(half('right')), back = forward ? copyOf(half('left')) : oldLeft, under = forward ? oldLeft : oldRight;
@@ -148,6 +150,8 @@ async function open(id: string, animate: boolean) {
   const { title, parts } = await load(id), li = onShelf(id), spine = li?.querySelector('.book')!.getBoundingClientRect();
   dialog().replaceChildren(...parts.map((p) => p.cloneNode(true)));
   showSettings(dialog());
+  clearSearch();
+  showRecipes(dialog());
   if (dialog().open) dialog().close();
   dialog().showModal();
   current = id;
@@ -199,6 +203,7 @@ function putBack() {
 export function startBooks() {
   shelfTitle = document.querySelector('h1')!.textContent!;
   watchSettings(dialog());
+  watchRecipes(dialog());
   const shelfBook = (event: Event) => (event.target as Element).closest('a.book')?.getAttribute('href');
 
   document.querySelectorAll('.shelf').forEach((shelf) => {
@@ -233,7 +238,7 @@ export function startBooks() {
     if (e.key !== 'Escape') return;
     e.preventDefault();
     const list = dialog().querySelector<HTMLDetailsElement>('.pin[open]'); // a shared pin's list closes first
-    if (list) { list.open = false; list.querySelector('summary')!.focus(); } else putBack();
+    if (list) { list.open = false; list.querySelector('summary')!.focus(); } else if (!emptyBox(dialog(), e.target)) putBack();
   });
   dialog().addEventListener('cancel', (e) => { e.preventDefault(); putBack(); });
   addEventListener('popstate', sync);

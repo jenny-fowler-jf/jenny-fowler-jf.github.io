@@ -1,0 +1,24 @@
+---
+// The search box and tags in the recipe book. It is written twice, on the left page and, for phones,
+// above the list. lib/recipes.ts keeps the two in step, and shows them only when JavaScript is there to run them.
+import { COURSES, TASTES } from '../lib/colours';
+import { getRecipes } from '../lib/settings';
+
+const recipes = (await getRecipes()).map((r) => r.data);
+const used = (group: 'course' | 'taste' | 'cuisine') => new Set<string>(recipes.flatMap((r) => r[group] ?? []));
+const groups = [
+  { id: 'course', name: 'Course', tags: COURSES.filter((tag) => used('course').has(tag)) },
+  { id: 'taste', name: 'Sweet or savoury', tags: TASTES.filter((tag) => used('taste').has(tag)) },
+  { id: 'cuisine', name: 'Cuisine', tags: [...used('cuisine')].sort((a, b) => a.localeCompare(b, 'en-GB')) },
+].filter((group) => group.tags.length);
+---
+<form class="recipe-search" role="search" hidden>
+  <label><span>Search by name or ingredient</span><input type="search" autocomplete="off" enterkeyhint="search" /></label>
+  {groups.map((group) => (
+    <fieldset>
+      <legend>{group.name}</legend>
+      {group.tags.map((tag) => <button type="button" data-group={group.id} data-tag={tag} aria-pressed="false">{tag}</button>)}
+    </fieldset>
+  ))}
+  <p class="found"><span role="status"></span> <button type="reset" hidden>Clear search</button></p>
+</form>
